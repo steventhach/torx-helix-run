@@ -218,8 +218,10 @@ inline void dynamicScene(Geo& m,const Game& g,bool vr=false){
         }
         if(t>=0&&t<.57f&&!(vr&&i==0)){
             float h=r.electricHit?(r.hitLow?.285f:1.273f):.58f;
-            V u=radial(position/radius);
-            quarkBurst(m,deck(position,lane[i],h),u*.69f,Z.cross(u)*.47f,t*1.93f,
+            // Keep fragments at the collision point as the runner gets pushed back.
+            float impact=float(Game::travel(r.struck)-(r.hits-1)*Runner::loss-travelled);
+            V u=radial(impact/radius);
+            quarkBurst(m,deck(impact,lane[i],h),u*.69f,Z.cross(u)*.47f,t*1.52f,
                        unsigned(r.hits*193+i*41),1-ease((t-.19f)/.38f),r.electricHit,false,38);
         }
     }

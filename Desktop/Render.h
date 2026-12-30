@@ -71,7 +71,7 @@ struct GpuMesh {
 };
 inline XMVECTOR dx(V a){return XMVectorSet(a.x,a.z,a.y,1);}
 struct FrameData {XMFLOAT4X4 vp;XMFLOAT4 eye,status,bar,light;XMFLOAT4X4 sun;XMFLOAT4 lens,surge;
-    XMFLOAT4 rayInfo,shockLights[4];
+    XMFLOAT4 rayInfo,shockLights[4],deckFlashes[deckFlashLimit];
     Occluder blockers[54];
 };
 static_assert(sizeof(Occluder)==32 && sizeof(FrameData)%16==0,"Shader frame packing");
@@ -253,6 +253,10 @@ struct Renderer {
         }
         if(!vr){
             b.rayInfo={rayShadows?1.f:0.f,float(moving.shadows.rods),antialias?1.f:0.f,float(std::fmod(g.now,60.))};
+            for(int i=0;i<moving.deckFlashCount;++i){
+                const auto& f=moving.deckFlashes[i];
+                b.deckFlashes[i]={f.position.x,f.position.y,f.position.z,f.energy};
+            }
             if(rayShadows)memcpy(b.blockers,moving.shadows.shape,sizeof(b.blockers));
             for(int i=0;i<g.count();i++){
                 const Runner& r=g.run[i];

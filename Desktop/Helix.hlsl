@@ -8,7 +8,7 @@ cbuffer Frame : register(b0){
     row_major float4x4 sun;
     float4 lens; // signed zoom speed, view change shutter, optical centre
     float4 surge; // speed milestone envelope, animation time
-    float4 rayInfo,shockLights[4];
+    float4 rayInfo,shockLights[4],deckFlashes[6];
     Blocker blockers[54];
 };
 Texture2D tex:register(t0);
@@ -250,7 +250,18 @@ float4 surface(Pixel p):SV_Target{
             emission+=spill*float3(.009,.071,.213)*(.42+rim*1.45);
             if(floorPanel)bounce+=spill*float3(.013,.04,.089)*(.27+gloss);
         }
-        if(floorPanel)bounce*=lerp(.59,1,keyShadow);
+        if(floorPanel){
+            // Analytic local spill from the strongest active spark events.
+            // Only the wet receiver is shaded, with no fullscreen flash.
+            [unroll]for(int i=0;i<6;i++){
+                float4 flash=deckFlashes[i];
+                float2 delta=pos.xy-flash.xy;
+                float pool=saturate(1-dot(delta,delta)*2.6);
+                float3 tint=flash.w<0?float3(.12,.40,.86):float3(1.18,.52,.13);
+                bounce+=tint*(abs(flash.w)*pool*pool)*(.21+gloss)*lerp(.56,1,keyShadow);
+            }
+            bounce*=lerp(.59,1,keyShadow);
+        }
         else if(!panel){
             float edge=pow(saturate(1-abs(dot(v,n))),2.55);
             light+=edge*(float3(.085,.35,.51)*saturate(dot(n,normalize(keyDelta))+.15)

@@ -12,6 +12,8 @@ int main(int argc,char** argv){
         if(argc>2)gfx.renderScale=float(atof(argv[2]));
         gfx.rayShadows=argc<4||atoi(argv[3])!=0;
         gfx.antialias=argc<5||atoi(argv[4])!=0;
+        bool impactTest=argc>5&&atoi(argv[5])!=0;
+        printf("Scripted impact sequence: %s\n",impactTest?"on":"off");
         printf("Anti-aliasing: %s\n",gfx.antialias?"on":"off");
         printf("Deck shadow rays: %s\n",gfx.rayShadows?"on":"off");
         ComPtr<IDXGIDevice> api;check(gfx.dev.As(&api));
@@ -34,7 +36,8 @@ int main(int argc,char** argv){
         game.begin(513);game.step(3);
         auto start=clock::now();float dt=1.f/60;
         auto previous=clock::now();
-        for(int i=0;i<302;++i){
+        bool hitRegular=false,hitCharged=false;
+        for(int i=0;i<362;++i){
             auto& frame=commands[i%2];
             if(i>=2){
                 auto reading=clock::now();
@@ -57,10 +60,19 @@ int main(int argc,char** argv){
                 }
                 previous=completed;
             }
-            if(game.until()<.24&&game.now-game.run[0].moved>.49){
+            int bar=game.target().number;
+            bool skipAction=impactTest&&(bar==1||bar==3);
+            if(!skipAction&&game.until()<.24&&game.now-game.run[0].moved>.49){
                 game.action(game.target().needs);game.action(Move::Duck,false);
             }
-            game.step(dt);game.numCues=0;gfx.upload(game);
+            game.step(dt);
+            for(int j=0;j<game.numCues;++j){
+                const auto& cue=game.events[j];
+                if(cue.runner!=0)continue;
+                hitRegular|=cue.what==Signal::Hit;
+                hitCharged|=cue.what==Signal::Shock;
+            }
+            game.numCues=0;gfx.upload(game);
             gfx.ctx->Begin(frame.disjoint.Get());
             gfx.ctx->End(frame.start.Get());
             gfx.flat(game);hud.show(game);
@@ -68,6 +80,10 @@ int main(int argc,char** argv){
             gfx.ctx->End(frame.disjoint.Get());
             gfx.ctx->End(frame.done.Get());gfx.ctx->Flush();
             if(std::chrono::duration<double>(clock::now()-start).count()>12)break;
+        }
+        if(impactTest){
+            if(!hitRegular||!hitCharged)throw std::runtime_error("Impact benchmark requires both regular and charged hits");
+            puts("Regular and charged impacts confirmed");
         }
         if(frames.size()<5){puts("Not enough frames.");return 0;}
         std::sort(frames.begin(),frames.end());

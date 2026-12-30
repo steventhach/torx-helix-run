@@ -28,6 +28,21 @@ int main(){
     lowCost.lite=true;mapParticles(lowCost,particles,true);inspect(lowCost);
     assert(lowCost.size()>0&&lowCost.size()<nextCloud.size());
     puts("PASS  Three.quarks particle playback, pause, changing position and lighter visor");
+    SparkDeck deckPlane(deck(0,0,.7f));
+    V contact=deckPlane.origin;
+    V velocity={.1f,2.2f,-3.5f};
+    V hop=emberRebound(deckPlane,contact,velocity,.08f);
+    V second=emberRebound(deckPlane,contact,velocity,.23f);
+    V rested=emberRebound(deckPlane,contact,velocity,.47f);
+    assert(hop.z>deckPlane.height(hop)+.03f&&hop.y>contact.y);
+    assert(second.z>deckPlane.height(second)&&second.z-deckPlane.height(second)<hop.z-deckPlane.height(hop));
+    assert(std::abs(rested.z-deckPlane.height(rested))<.00001f&&rested.y>hop.y);
+    Geo flash;
+    for(int i=0;i<10;i++)addDeckFlash(flash,contact,float(i+1)/10);
+    assert(flash.deckFlashCount==deckFlashLimit);
+    for(auto value:flash.deckFlashes)assert(value.energy>=.5f);
+    flash.clear();assert(flash.deckFlashCount==0);
+    puts("PASS  Ember bounces lose energy and only the strongest floor flashes are retained");
     Game g;
     for(int id=0;id<rosterSize;++id){
         Geo rig;

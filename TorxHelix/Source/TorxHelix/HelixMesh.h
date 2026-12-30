@@ -48,8 +48,12 @@ struct OcclusionScene {
     Occluder shape[54]{};
     int rods=0;
 };
+struct DeckFlash {V position;float energy=0;};
+constexpr int deckFlashLimit=6;
 struct Geo {
     OcclusionScene shadows;
+    DeckFlash deckFlashes[deckFlashLimit]{};
+    int deckFlashCount=0;
     Drape drape[4];
     Expression control{};
     bool manual=false,portrait=false;
@@ -57,7 +61,7 @@ struct Geo {
     std::vector<Vert> vertices;
     std::vector<uint32_t> indices;
     bool lite=false;
-    void clear(){vertices.clear();indices.clear();shadows=OcclusionScene{};}
+    void clear(){vertices.clear();indices.clear();shadows=OcclusionScene{};deckFlashCount=0;}
     uint32_t size()const{return uint32_t(vertices.size());}
     void add(V p,V n,V c){vertices.push_back({p,n,c});}
     void face(uint32_t a,uint32_t b,uint32_t c,uint32_t d){
@@ -120,7 +124,7 @@ inline void discharge(Geo& m,V a,V b,float age,float duration,float strength,
     if(age<=0||strength<.025f)return;
     V line=b-a,axis=line.unit();
     V side=axis.cross(std::abs(axis.z)<.89f?Z:X).unit(),up=side.cross(axis);
-    const float tick=age*15.4f;
+    const float tick=age*19.f;
     unsigned frame=unsigned(tick);
     float transition=ease((tick-frame-.42f)*1.8f);
     auto noise=[&](unsigned k){
@@ -130,36 +134,54 @@ inline void discharge(Geo& m,V a,V b,float age,float duration,float strength,
     // Growth front, then a sequence of fast moving bright patches on the
     // conducting channel. Trail intensity stays low between strokes.
     float head=sat(age/duration);
-    float period=m.lite?.245f:.174f;
-    float cycle=age/period;
-    float cursor=(cycle-std::floor(cycle))*1.46f-.19f;
+    float cycle=(age-duration)/(.128f+.04f*(1+ionNoise(seed)));
+    float cursor=(cycle-std::floor(cycle))*1.55f-.27f;
+    float strike=1-ease(std::abs(age-duration)/.053f);
     V prev=a;
     V tip=b;
     for(int j=1;j<=segments;j++){
         float f=(std::min)(head,float(j)/segments);
         float extent=spread*(4*f*(1-f));
-        V p=a+line*f+(side*noise(3*j)+up*noise(3*j+1))*extent;
-        float hot=1-ease(std::abs(f-cursor)/.34f);
-        if(head<1)hot=(std::max)(hot,ease(1-(head-f)*5));
-        float power=strength*(.69f+.15f*noise(3*j+2)+.38f*hot);
-        V color=blend({.106f,1.13f,5.3f},{2.25f,5.1f,9.3f},hot)*power;
-        m.tube(prev,p,width*(.64f+.58f*hot)*strength,color,4);
-        if(!m.lite&&j%5==2&&f<.93f){
-            float grow=sat((age-duration*f)/.026f);
+
+        V bend=side*ionNoise(seed+11u)+up*ionNoise(seed+17u);
+        V kink=side*noise(3*j)+up*noise(3*j+1);
+        V p=a+line*f+(bend*.52f+kink*.79f)*extent;
+        float hot=(std::max)(strike,1-ease(std::abs(f-cursor)/.27f));
+        if(head<1)hot=(std::max)(hot,ease(1-(head-f)*9));
+        float power=strength*(.54f+.13f*noise(3*j+2)+.85f*hot);
+        V color=blend({.28f,1.65f,5.8f},{5.7f,8.2f,11.6f},hot)*power;
+        float core=width*(.57f+.40f*hot)*strength;
+        m.lathe(prev,p,core,core,color,{{0,1},{1,.86f}},4);
+
+        if(!m.lite&&(j+(seed%4))%4==1&&f<.91f){
+            // Secondary leaders grow outward from junctions with their own
+            // direction and delay. Their tips lose both width and energy.
+            float grow=ease((age-duration*f-.008f)/.052f);
             if(grow>.03f){
-                float sign=ionNoise(seed+j)>0?1.f:-1.f;
-                V drift=(side*sign+up*noise(4*j+28)+axis*.49f)*spread*grow;
-                V node=p+drift*.86f;
-                V fork=node+drift*.65f+axis*(spread*.8f*grow);
-                m.tube(p,node,width*.58f*strength,color*.76f,4);
-                m.tube(node,fork,width*.35f*strength,color*.6f,4);
-                if(hot>.38f)m.tube(node,node+(drift-axis*spread)*.76f,width*.26f*strength,color*.45f,4);
+                unsigned forkSeed=seed*37u+j*11u;
+                float direction=ionNoise(forkSeed)>0?1.f:-1.f;
+                float reach=spread*(1.7f+ionNoise(forkSeed+1u)*.83f)*grow;
+                V drift=side*direction+up*ionNoise(forkSeed+2u)+axis*.58f;
+                V elbow=p+drift*(reach*.37f)+up*(noise(4*j+28)*reach*.22f);
+                V node=p+drift*(reach*.68f)+axis*(reach*.24f);
+                V end=p+drift*reach+axis*(ionNoise(forkSeed+3u)*reach*.49f);
+                V branch=blend({.23f,1.24f,5.5f},{.72f,2.9f,7.2f},hot)*power;
+                m.lathe(p,elbow,core*.61f,core*.61f,branch,{{0,1},{1,.79f}},4);
+                m.lathe(elbow,node,core*.48f,core*.48f,branch*.82f,{{0,1},{1,.79f}},4);
+                m.lathe(node,end,core*.38f,core*.38f,branch*.56f,{{0,1},{1,.22f}},4);
+                if(hot>.22f){
+                    V streamer=node+(drift*.38f-axis*.74f+up*.25f)*reach;
+                    m.lathe(node,streamer,core*.29f,core*.29f,branch*.54f,{{0,1},{1,.18f}},4);
+                }
             }
         }
         prev=tip=p;
         if(f>=head)break;
     }
-    if(head<1&&!m.lite)m.oval(tip,width*1.6f,width*1.6f,width*1.6f,V{2,5,9}*strength);
+    if(!m.lite&&strike>.16f){
+        float bead=width*(.85f+strike*.65f);
+        m.oval(tip,bead,bead,bead,V{4.5f,7.9f,13.f}*(strength*strike));
+    }
 }
 constexpr float radius=10.25f, rise=.12f;
 inline V radial(float a){return {std::cos(a),std::sin(a),0};}
