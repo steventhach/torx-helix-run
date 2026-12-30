@@ -122,7 +122,7 @@ int main(){
     assert(sprint.surge()>.97f);auto vrEye=camera(sprint,true).eye, movingEye=camera(sprint).eye;
     sprint.speedEffects=false;assert(sprint.surge()==0&&(camera(sprint,true).eye-vrEye).length()==0);
     assert((movingEye-camera(sprint).eye).length()>.001f);
-    SoundStage audio;sprint.numCues=0;audio.frame(sprint,.4f,0);assert(audio.song>.18f);
+    SoundStage audio;sprint.numCues=0;audio.frame(sprint,.4f,0);assert(audio.song>.67f);
     sprint.music=false;audio.frame(sprint,1.f,0);assert(audio.song<.001f);
     sprint.music=true;
     while(sprint.phase==Phase::Race){
@@ -130,7 +130,7 @@ int main(){
     }
     audio.frame(sprint,.02f,0);int crashes=0;
     for(int k=0;k<audio.count;k++)if(audio.shots[k].clip==int(Signal::Out)){
-        ++crashes;assert(audio.shots[k].gain>.8f);
+        ++crashes;assert(audio.shots[k].gain>.5f);
     }
     assert(crashes==1);
     puts("PASS  Stumble, extended arcs, acceleration FX, VR isolation, music toggle and KO crash");
@@ -161,6 +161,20 @@ int main(){
         }
     }
     assert(steps>8&&landed==1);
+    Game mix;mix.begin(517);mix.step(4);
+    mix.numCues=0;
+    mix.message(Signal::WarnLow);
+    mix.message(Signal::Clear);
+    stage.frame(mix,.3f,0);
+    int clears=0,warnings=0;
+    for(int k=0;k<stage.count;++k){
+        const auto& shot=stage.shots[k];
+        assert(shot.runner==0&&shot.gain<.3f);
+        clears+=shot.clip==int(Signal::Clear);
+        warnings+=shot.clip==int(Signal::WarnLow);
+    }
+    assert(clears==1&&warnings==1&&stage.song>.61f);
+
     g.pause();stage.frame(g,.1f,0);assert(!stage.count);
     puts("PASS  Synchronized steps, landing, silence on pause");
 }

@@ -1,12 +1,12 @@
 # TorX Helix Run
 
-For the Windows prototype, download and extract the Windows x64 ZIP from the GitHub Releases tab, then run `HelixRun.exe` inside the extracted folder. A local source build places the executable in `Play`. Use the arrow keys to choose a runner and mode, then press Enter. When a rod enters the last part of the timing bar, press **Space or A to jump** over amber or **Down or B to duck** under cool white. Press V for first person. The [controls and Quest guide](Play/Read%20me.txt) covers the other inputs.
+For the Windows prototype, download and extract the Windows x64 ZIP from the GitHub Releases tab, then run `HelixRun.exe` inside the extracted folder. A local source build places the executable in `Play`. Use the arrow keys to choose a runner and mode, then press Enter. Use the approaching rod and its sound cue to judge timing. Press **Space or A to jump** over amber or **Down or B to duck** under cool white. Press V for first person. The [controls and Quest guide](Play/Read%20me.txt) covers the other inputs.
 
 The PC build has one local player, five selectable runners, three AI behavior profiles and three modes. All competitors face the same rods. A seventh miss eliminates a runner. Knockout ends once at most one remains, Practice carries on with the last survivor, and Solo runs without opponents. The design uses an original industrial arena, characters adapted from the supplied sheets, score display and effects.
 
 Press **C** on the Windows menu to toggle a slow-motion preview. Press **Z** for a facial close-up. Use **Left / Right** to switch between [Seven](Captures/Seven.png), [GV](Captures/GV.png), [Goose-Black](Captures/Goose-Black.png), [jICE](Captures/jICE.png) and [xtina](Captures/xtina-preview.png). Each preview uses the same geometry, suit textures and poses as the race. The illustrations show all five together. Each competitive round has four lanes.
 
-A missed obstacle [knocks the runner back](Captures/Impact.png) by 1.24 metres along the spiral. The loss lasts for the rest of the round. [After six hits](Captures/Trailing.png), a runner is 7.44 metres behind their starting alignment. The camera pulls back, and each runner meets the same rod at their own time. Follow your timing bar. A new run resets every lane.
+A missed obstacle [knocks the runner back](Captures/Impact.png) by 1.24 metres along the spiral. The loss lasts for the rest of the round. [After six hits](Captures/Trailing.png), a runner is 7.44 metres behind their starting alignment. The camera pulls back, and each runner meets the same rod at their own time. Follow the rods in your lane. A new run resets every lane.
  
 ## Desktop graphics
 
@@ -14,7 +14,7 @@ F2 opens and closes the graphics panel and pauses active play. F3 cycles scene r
 
 ## Gameplay sound
 
-M toggles all sound. N toggles the supplied synthwave soundtrack independently. It loops at the cut point and dips for warnings, hits and eliminations. A clean pass makes a brief rush of air. The seventh miss triggers a metal and glass crash for either a player or a rival.
+M toggles all sound. N toggles the supplied synthwave soundtrack independently. It loops at the cut point and dips slightly for warnings, hits and eliminations. The HUD shows a timing box for ducking. Amber rod arrows and the two-tap cue signal jumps. A clean pass makes a brief rush of air. The seventh miss triggers a metal and glass crash for either a player or a rival.
 
  Two soft taps call for a jump. A short rush of air follows takeoff. A single low buzz calls for a duck. The occasional [charged bar](Captures/Speed.png) adds an electrical crackle, bright arcs and reflected blue light. Contact triggers a [shock reaction](Captures/Shock.png) with a heavier zap and blue-white arcs that travel along the limbs as the runner recoils. The charge fades over 0.82 seconds, with the last arcs visible after the rod passes. First person shows the charge on the forearms. On an ordinary hit the runner loses balance and takes a recovery step. A new jump or duck takes priority. The arrows, timing, scoring and knockback rules stay the same. The mix lowers background detail around those warnings. Boot impacts follow the animation cycle, with separate sounds for landings, passing rods and impacts. The Windows build uses X3DAudio for positions and a mastering limiter where available. The 48 kHz bank combines original Sound-generated music, industrial ambience, boot, crash, electrical and pneumatic effects with custom synthesis, EQ and room reflections.
 

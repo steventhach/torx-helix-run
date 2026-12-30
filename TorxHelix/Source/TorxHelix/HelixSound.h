@@ -24,7 +24,7 @@ inline float vibration(Cue cue){
 // This director runs on the simulation thread in both builds. Its random stream never touches AI or track generation.
 struct SoundStage {
     struct Gait {int plant=0;double lastContact=-10;bool jumping=false;};
-    Gait gait[4]{};
+    Gait gait{};
     Shot shots[48]{};
     int count=0, serial=-1, lensDirection=0;
     unsigned int noise=498657;
@@ -41,7 +41,7 @@ struct SoundStage {
         if(reset||g.phase==Phase::Hangar){
             serial=g.serial;dip=safety=ko=0;
             if(reset)lensDirection=0;
-            for(auto& step:gait)step={};
+            gait={};
         }
         const float speed=sat((g.speed()-6.2f)/10.6f);
         float focus=0;
@@ -60,57 +60,60 @@ struct SoundStage {
             Cue e=g.events[i];int id=int(e.what),who=e.runner;
             int alt=Game::roll(noise)>.5f;
             switch(e.what){
-                case Signal::Ready:emit(id,0,.38f,1,true);break;
-                case Signal::Start:emit(id,0,.60f,1,true);break;
-                case Signal::WarnLow:case Signal::WarnHigh:emit(id,0,.41f,1,true);break;
-                case Signal::Vent:emit(id,0,.48f);break;
-                case Signal::Arc:emit(id,0,.57f,humanize(.037f));break;
+                case Signal::Ready:emit(id,0,.14f,1,true);break;
+                case Signal::Start:emit(id,0,.26f,1,true);break;
+                case Signal::WarnLow:case Signal::WarnHigh:emit(id,0,.245f,1,true);break;
+                case Signal::Vent:emit(id,0,.26f,1,true);break;
+                case Signal::Arc:emit(id,0,.13f,humanize(.037f));break;
                 case Signal::Clear:
-                    emit(rush+alt,0,.245f+.053f*speed,humanize(.08f));
-                    emit(id,0,.146f,humanize(.096f));break;
+                    emit(id,0,.13f,humanize(.062f));break;
                 case Signal::Leap:case Signal::Slide:
-                    emit(alt?(e.what==Signal::Leap?leapAlt:slideAlt):id,0,e.what==Signal::Leap?.42f:.55f,humanize(.047f));break;
+                    emit(alt?(e.what==Signal::Leap?leapAlt:slideAlt):id,0,e.what==Signal::Leap?.15f:.18f,humanize(.047f));break;
                 case Signal::Shock:
                     if(!who)dip=1;
-                    emit(zap,who,!g.run[who].alive()?.175f:who?.26f*(1-.55f*safety):.92f,humanize(.042f));break;
+                    emit(zap,who,!g.run[who].alive()?.09f:who?.105f*(1-.55f*safety):.43f,humanize(.042f));break;
                 case Signal::Hit:
                     if(!who)dip=1;
-                    if(g.run[who].alive())emit(alt?hitAlt:id,who,who?.16f*(1-.57f*safety):.76f,humanize(.076f));break;
+                    if(g.run[who].alive())emit(alt?hitAlt:id,who,who?.06f*(1-.57f*safety):.35f,humanize(.076f));break;
                 case Signal::Out:
                     ko=1;
-                    emit(id,who,(who?.63f:.9f)/std::sqrt(float(outs)),humanize(.044f),!who);
+                    emit(id,who,(who?.24f:.54f)/std::sqrt(float(outs)),humanize(.044f),!who);
                     break;
-                case Signal::End:if(!outs)emit(id,0,.42f,1,true);break;
+                case Signal::End:if(!outs)emit(id,0,.18f,1,true);break;
             }
         }
         if(std::abs(zoom)<.075f)lensDirection=0;
         int direction=zoom>0?1:-1;
         if(std::abs(zoom)>.29f&&direction!=lensDirection){
-            if(!muted)emit(direction>0?lensIn:lensOut,0,.124f*(1-.42f*safety),humanize(.04f),true);
+            if(!muted)emit(direction>0?lensIn:lensOut,0,.025f*(1-.42f*safety),humanize(.04f),true);
             lensDirection=direction;
         }
         const float space=(1-.49f*safety)*(1-.55f*dip);
-        for(int i=0;i<g.count()&&live;i++){
-            auto& state=gait[i];const auto& r=g.run[i];
-            bool flight=r.air(g.now)>.015f;
-            int plant=int(std::floor((g.stride(i)-.4)*2));
+        if(live){
+            auto& state=gait;
+            const auto& runner=g.run[0];
+            bool flight=runner.air(g.now)>.015f;
+            int plant=int(std::floor((g.stride(0)-.4)*2));
             bool foot=plant!=state.plant&&!reset;
             bool land=state.jumping&&!flight;
-            state.plant=plant;state.jumping=flight;
-            if(!r.alive()||flight||r.low(g.now)>.11f||g.now-r.struck<.265||muted)continue;
-            if(!land&&(!foot||g.now-state.lastContact<.119))continue;
-            state.lastContact=g.now;
-            constexpr float suitPitch[]={1,.90f,.94f,1.08f,1.035f};
-            float pitch=suitPitch[r.suit]*(1+.069f*speed)*humanize(.044f);
-            float gain=(i?.22f:1.f)*space*humanize(.083f);
-            if(land)emit(landing+(plant&1),i,.50f*gain,pitch);
-            else emit(boots+((plant+3*i+8)&7),i,(.36f+.06f*speed)*gain,pitch);
+            state.plant=plant;
+            state.jumping=flight;
+            bool audible=runner.alive()&&!flight&&runner.low(g.now)<=.11f&&g.now-runner.struck>=.265&&!muted;
+            bool contact=foot&&g.now-state.lastContact>=.119;
+            if(audible&&(land||contact)){
+                state.lastContact=g.now;
+                constexpr float suitPitch[]={1,.90f,.94f,1.08f,1.035f};
+                float pitch=suitPitch[runner.suit]*(1+.069f*speed)*humanize(.044f);
+                float gain=space*humanize(.083f);
+                if(land)emit(landing+(plant&1),0,.16f*gain,pitch);
+                else emit(boots+((plant+8)&7),0,(.093f+.025f*speed)*gain,pitch);
+            }
         }
         racing=live;
         float slew=1-std::exp(-dt*(muted?45.f:live?14.f:6.f));
-        hall=mix(hall,muted?0.f:(live?.24f:.093f)*space,slew);
-        air=mix(air,muted||!live?0.f:(.065f+.19f*speed)*space,slew);
-        const float musicLevel=(.335f+.054f*speed)*(1-.32f*safety)*(1-.55f*dip)*(1-.82f*ko);
+        hall=mix(hall,muted?0.f:(live?.085f:.056f)*space,slew);
+        air=mix(air,muted||!live?0.f:(.027f+.053f*speed)*space,slew);
+        const float musicLevel=(.76f+.045f*speed)*(1-.092f*safety)*(1-.11f*dip)*(1-.17f*ko);
         song=mix(song,muted||!live||!g.music?0.f:musicLevel,1-std::exp(-dt*(muted||ko>.7f?36.f:8.f)));
         rateAir=.81f+.43f*speed;
     }
