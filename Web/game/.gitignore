@@ -1,0 +1,4 @@
+node_modules/
+dist/
+native/BuildWork/
+native/__pycache__/

@@ -1,6 +1,19 @@
-# TORX Web toolkit (pre-development)
+# TORX Helix Run for the web
 
-This directory prepares tooling only; original Windows/Unreal project remains outside Web. No gameplay, renderer, deployment, asset generation or paid GPU work started. Main remains untouched.
+[Build 07](game/README.md) contains the Phase 5 game, runner models, arena assets, source, and tests. Run the game from this branch with Node 24.
+
+```sh
+cd Web/game
+npm ci --ignore-scripts
+npm test
+npm run dev
+```
+
+For a production build run `npm run build` and serve `dist/` at the web root. Deployment settings stay with the private playtest. The desktop and Unreal projects are separate.
+
+## Original toolkit setup
+
+The following notes describe the pre-development toolkit at the root of Web. They are retained for dependency provenance and toolkit tests.
 
 ## Reproduce the verified offline installation
 

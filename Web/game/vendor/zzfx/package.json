@@ -1,0 +1,8 @@
+{
+  "name": "zzfx",
+  "version": "1.4.1",
+  "private": true,
+  "type": "module",
+  "exports": "./ZzFX.js",
+  "license": "MIT"
+}
