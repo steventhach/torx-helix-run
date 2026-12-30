@@ -1,7 +1,9 @@
 import * as T from 'three';
+import {wetDeck} from './deck.js';
+import {buildPlant} from './plant.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 const tau = Math.PI * 2, radius = 10.25;
-export function buildArena(scene, anisotropy) {
+export function buildArena(scene, anisotropy, mobile) {
 const materials = {
   steel: new T.MeshStandardMaterial({color: 0x3c4a55, roughness: .49, metalness: .45, side: T.DoubleSide}),
   dark: new T.MeshStandardMaterial({color: 0x202b33, roughness: .57, metalness: .37, side: T.DoubleSide}),
@@ -41,14 +43,15 @@ function cuttable(source) {
   };
   return material;
 }
-function deckStrip(low, high, height, material, from = -tau, to = tau, pieces = 176, heightAt = null) {
+function deckStrip(low, high, height, material, from = -tau, to = tau, pieces = 176, heightAt = null, fascia=false) {
   const positions = [], indices = [], uv = [];
   for (let i = 0; i <= pieces; i++) {
     const theta = from + (to - from) * i / pieces;
     const y = heightAt ? heightAt(theta) : theta * radius * .12;
     for (const r of [low, high]) {
-      positions.push(...location(theta, radius + r, y + height).toArray());
-      uv.push((r - low) * .5, theta * radius * .31);
+      const drop=fascia && r===high ? .21 : 0;
+      positions.push(...location(theta, radius + (fascia?low:r), y + height-drop).toArray());
+      uv.push(fascia?4+drop:(r-low)*.5, theta * radius * .31);
     }
     if (i) {
       const index = i * 2;
@@ -60,7 +63,9 @@ function deckStrip(low, high, height, material, from = -tau, to = tau, pieces = 
   geometry.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
   geometry.setIndex(indices);
   geometry.computeVertexNormals();
-  scene.add(new T.Mesh(geometry, heightAt ? material : cuttable(material)));
+  const surface=new T.Mesh(geometry, heightAt || material.isShaderMaterial ? material : cuttable(material));
+  scene.add(surface);
+  return surface;
 }
 
 const textures = new T.TextureLoader();
@@ -71,31 +76,38 @@ function texture(file) {
   return map;
 }
 
-const floor = new T.MeshStandardMaterial({
-  color: 0x829db8, map: texture('Deck'), metalness: .33, roughness: .63, side: T.DoubleSide
-});
-floor.bumpMap = floor.map;
-floor.bumpScale = .035;
-deckStrip(-3.15, 3.15, 0, floor);
-deckStrip(-3.23, 3.23, -.18, materials.dark);
+const vault=texture('Vault');
+const floor=wetDeck(texture('Deck'),vault,holes);
+deckStrip(-3.15,3.15,0,floor.material,-3*tau,tau,352);
+deckStrip(-3.19,3.19,-.18,materials.dark,-3*tau,tau,352);
 for (const side of [-1, 1]) {
   const edge = side * 3.13;
   deckStrip(edge - .064, edge + .064, .027, materials.steel);
-  deckStrip(edge - .018, edge + .018, .035, materials.blue);
+  const lip=side*3.19;
+  deckStrip(lip,lip+.01,.027,floor.material,-3*tau,tau,352,null,true);
 }
 for (const laneDivider of [-1.42, 0, 1.42])
   deckStrip(laneDivider - .012, laneDivider + .012, .009, materials.steel);
 
 const walls = [];
 function cylinderWall(r, height, map, repeats, color) {
-  map.repeat.set(repeats, 3);
-  const wall = new T.Mesh(new T.CylinderGeometry(r, r, height, 48, 1, true),
-    new T.MeshStandardMaterial({color, map, side: T.DoubleSide, roughness: .72}));
+  map.repeat.set(repeats,9);
+  map.wrapT=T.MirroredRepeatWrapping;
+  const geo=new T.CylinderGeometry(r,r,height,48,12,true);
+  const vertices=geo.attributes.position;
+  const shades=new T.BufferAttribute(new Float32Array(vertices.count*3),3);
+  for(let i=0;i<vertices.count;i++){
+    const light=1-T.MathUtils.smoothstep(Math.abs(vertices.getY(i)),11,48);
+    shades.setXYZ(i,light,light,light);
+  }
+  geo.setAttribute('color',shades);
+  const wall = new T.Mesh(geo,
+    new T.MeshBasicMaterial({color,map,vertexColors:true,side:T.DoubleSide,toneMapped:false,fog:false}));
   wall.position.x = -radius;
   scene.add(wall); walls.push(wall);
 }
-cylinderWall(6.61, 42, texture('Rack'), 32, 0x8297ad);
-cylinderWall(29, 56, texture('Vault'), 3, 0x8aa3bb);
+cylinderWall(6.61,126,texture('Rack'),36,0xd2e3ed);
+cylinderWall(29,144,vault,4,0xe1f1ff);
 
 const temp = new T.Object3D();
 function place(instances, index, theta, r, y, width, height, depth) {
@@ -129,6 +141,7 @@ racks.position.x = -radius;
 rackFrames.position.x = lamps.position.x = radius;
 racks.add(rackFrames, lamps);
 scene.add(racks);
+const plant=buildPlant(scene,racks,mobile);
 
 const walkwayRadius = 22.77;
 const walkwayHeight = (theta, level) => level + Math.sin(theta) * 1.81;
@@ -173,17 +186,11 @@ const laneMarks = new T.InstancedMesh(boxGeometry,
 laneMarks.instanceMatrix.setUsage(T.DynamicDrawUsage);
 laneMarks.frustumCulled = false;
 scene.add(laneMarks);
-const rails = new T.InstancedMesh(boxGeometry, new T.MeshBasicMaterial({toneMapped:false}), 36);
-rails.instanceMatrix.setUsage(T.DynamicDrawUsage);
-rails.instanceColor = new T.InstancedBufferAttribute(new Float32Array(36*3),3).setUsage(T.DynamicDrawUsage);
-rails.frustumCulled = false;
-scene.add(rails);
 const tint = new T.Color();
-const railBlue=new T.Color(0x9ce9ff), railGold=new T.Color(0xffac4f);
 let lastLampTick=-1;
 // Keep the helical surface fixed in camera space. Scroll the UVs with the race
 // so the deck never snaps at a full revolution.
-function environment(time, distance, gates, intensity, motion) {
+function environment(time, distance, gates, intensity, motion, menu, raceTime) {
   let used=0;
   for(const r of gates) {
     const s=r.mark-distance;
@@ -191,13 +198,16 @@ function environment(time, distance, gates, intensity, motion) {
   }
   while(used<holes.length)holes[used++].set(1000,1000);
   const missing=(s,pad)=>holes.some(h=>s+pad>h.x&&s-pad<h.y);
-  racks.rotation.y = -distance / radius; floor.map.offset.y = (distance * .31) % 1;
-  for (const wall of walls) wall.rotation.y = -distance / radius;
+  racks.rotation.y = -distance / radius;
+  walls[0].rotation.y=racks.rotation.y;
+  walls[1].rotation.y=racks.rotation.y*.42;
+  floor.update(time,distance,gates,intensity,motion,raceTime);
+  plant(time,distance,intensity,motion,menu);
   const lampTick=Math.floor(time*12);
   if(lampTick!==lastLampTick){
     lastLampTick=lampTick;
     for (let id = 0; id < lamps.count; id++) {
-      const phase = .5 + .5 * Math.sin(time * 3.1 + lampPhase[id]);
+      const phase = .5 + .5 * Math.sin((motion?time:0) * 3.1 + lampPhase[id]);
       const state = .24 + .9 * phase ** 4 + intensity*.55;
       tint.setHex(id % 11 === 0 ? 0xffaa3b : 0x6eeaff).multiplyScalar(state);
       lamps.setColorAt(id, tint);
@@ -220,16 +230,6 @@ function environment(time, distance, gates, intensity, motion) {
     laneMarks.setMatrixAt(id,temp.matrix);
   }
   laneMarks.instanceMatrix.needsUpdate=true;
-  for (let id = 0; id < rails.count; id++) {
-    const s = -11 + (id % 18) * 2 - distance % 2;
-    const wave=motion ? (.5+.5*Math.cos(s*.4+time*(2+2*intensity)))**3 : .5;
-    const length=.21+intensity*(.22+.71*wave);
-    tint.copy(railBlue).lerp(railGold,intensity*wave).multiplyScalar(.78+.65*intensity*wave);
-    rails.setColorAt(id,tint);
-    place(rails,id,s/radius,radius+3.13*(id<18?-1:1),s*.12+.043,.053,.026,missing(s,length/2)?0:length);
-  }
-  rails.instanceMatrix.needsUpdate = true;
-  rails.instanceColor.needsUpdate = true;
 }
 
   return {environment, deckAt};

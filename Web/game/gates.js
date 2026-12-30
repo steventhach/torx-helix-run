@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {tube,chevrons,lightning} from './voltage.js';
 import {ease,RADIUS,FINISH,clamp} from './core.js';
 
 const amber=0xffb23c, rose=0xff5176;
@@ -79,9 +80,11 @@ export function shifterHeight(rod,t) {
   return T.MathUtils.lerp(scan,end,ease(1-(rod.lock-t)/.17));
 }
 export function buildGates(scene) {
-  const cylinder=new T.CylinderGeometry(.065,.065,6.22,12);
+  const cylinder=new T.CylinderGeometry(.076,.076,6.22,12);
   const pads=new T.PlaneGeometry(6.19,.54);
-  const electric=new T.LineBasicMaterial({color:0xc2faff,toneMapped:false});
+  const electric=lightning(), pipe=tube(), signsMaterial=chevrons();
+  const boltPlane=new T.PlaneGeometry(6.29,.8);
+  const arrowPlane=new T.PlaneGeometry(6.22,.39);
   const finish=summit(scene);
   const beaconMaterial=new T.MeshBasicMaterial({
     color:0x68ffca,transparent:true,opacity:0,depthWrite:false,blending:T.AdditiveBlending
@@ -105,7 +108,7 @@ export function buildGates(scene) {
   });
   const rods=Array.from({length:8},()=>{
     const rail=new T.Group(),root=new T.Group(),motor=new T.Group();
-    const bar=new T.Mesh(cylinder,plain(amber));
+    const bar=new T.Mesh(cylinder,pipe.clone());
     bar.rotation.z=Math.PI/2;
     rail.add(bar);
     for(const x of [-3.08,3.08]){
@@ -119,16 +122,16 @@ export function buildGates(scene) {
     }));
     glow.rotation.x=-Math.PI/2+.12;
     glow.position.y=.026;
-    const geo=new T.BufferGeometry();
-    const points=new T.BufferAttribute(new Float32Array(31*3),3);
-    geo.setAttribute('position',points);
-    const arc=new T.Line(geo,electric);
-    arc.frustumCulled=false;
-    rail.add(arc);root.add(rail,glow,motor);scene.add(root);
-    return {root,rail,glow,bar,points,arc,motor};
+    const arc=new T.Mesh(boltPlane,electric.material);
+    arc.position.z=.088;
+    const arrow=new T.Mesh(arrowPlane,signsMaterial);
+    arrow.position.set(0,.085,.105);
+    rail.add(arc,arrow);root.add(rail,glow,motor);scene.add(root);
+    return {root,rail,glow,bar,arrow,arc,motor};
   });
   return function draw(game,view,deckAt,intensity,motion) {
     let ri=0,bi=0;
+    electric.tick(game.now,motion,intensity);
     for(const {root} of rods)root.visible=false;
     for(const {a,b} of breaks)a.root.visible=b.root.visible=false;
     finish.visible=false;
@@ -161,7 +164,7 @@ export function buildGates(scene) {
         continue;
       }
       if(ri>=rods.length)continue;
-      const {root,rail,glow,bar,points,arc,motor}=rods[ri++];
+      const {root,rail,glow,bar,arrow,arc,motor}=rods[ri++];
       place(root,distance);
       motor.visible=rod.kind==='shifter';
       const scan=motor.visible&&game.now<rod.lock;
@@ -171,13 +174,9 @@ export function buildGates(scene) {
       const locked=motor.visible && !scan ? clamp(1-(game.now-rod.lock)/.34) : 0;
       glow.material.opacity=.24+.27*locked+.14*intensity;
       arc.visible=rod.charged||scan;
-      if(arc.visible){
-        for(let j=0;j<31;j++){
-          const phase=(motion ? Math.floor(game.now*24)*1.785 : 0)+j*26.16;
-          points.setXYZ(j,(j-15)*.204,Math.sin(phase*phase)*(.124+.10*intensity),.083);
-        }
-        points.needsUpdate=true;
-      }
+      arrow.visible=!scan;
+      arrow.rotation.z=rod.needs==='jump'?0:Math.PI;
+      if(rod.charged)glow.material.color.setHex(0x48caff);
     }
   };
 }

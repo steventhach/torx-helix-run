@@ -41,7 +41,7 @@ rim.position.set(-5,4,-7);
 const fill = new T.PointLight(0xffbd8a,12,8,2);
 fill.position.set(1,2.6,-2.4);
 scene.add(key,rim,fill);
-const {environment,deckAt} = buildArena(scene,renderer.capabilities.getMaxAnisotropy());
+const {environment,deckAt} = buildArena(scene,renderer.capabilities.getMaxAnisotropy(),mobile);
 const drawGates = buildGates(scene);
 const effects = buildRaceEffects(scene,deckAt,mobile);
 const actors = new Map();
@@ -113,17 +113,19 @@ function render(dt) {
   const race=!menu && game.race;
   const leader=race ? game.leader : 0;
   const lead=race ? follow.update(leader-game.distance,dt,edgeRoom(game,leader)) : 0;
-  const view=menu ? clock*1.5 : race ? game.distance+lead : game.view;
+  const view=menu ? clock*2.75 : race ? game.distance+lead : game.view;
   const intensity=race ? finalStretch(leader) : 0;
   const motion=!reducedMotion.matches;
-  fill.intensity = menu ? 11 : 3;
-  rim.intensity=2.05+.85*intensity;
-  environment(clock,view,game.gates,intensity,motion);
+  fill.intensity = menu ? 12 : 3;
+  key.position.set(5,8,menu?2:4);
+  rim.position.set(-5,4,menu?5:-7);
+  rim.intensity=menu?2.35:2.3+.85*intensity;
+  environment(clock,view,game.gates,intensity,motion,menu,game.now);
   if (menu) {
     // Frame the selected runner from the front, clear of the setup controls.
     camera.fov=tall?65:49;
-    const d=tall ? 3.2 : 2.72;
-    camera.position.set(.71+d*.63,1.27,-d*.78);
+    const d=tall ? 3.38 : 2.65;
+    camera.position.set(.71+d*.31,1.15,-d*.95);
     camera.lookAt(.71,.91,0);
     const w=$('world').clientWidth,h=$('world').clientHeight;
     camera.setViewOffset(w,h,-w*(tall ? .1 : .205),tall ? h*.175 : 0,w,h);
@@ -248,7 +250,6 @@ function start() {
   cancelSwipe();
   hideActors();
   game.mode=menuMode;
-  game.chosen=$('character').selectedIndex;
   game.begin();
   follow.reset();
   photoAge=null;
@@ -322,9 +323,10 @@ function resume() {
 function previewRunner() {
   hideActors();
   effects.reset();
-  game.chosen=$('character').selectedIndex;
   game.reset();
+  $('character').textContent=names[game.chosen];
   $('character').style.setProperty('--suit',colors[game.chosen]);
+  portraits.forEach((button,i)=>button.setAttribute('aria-pressed',String(i===game.chosen)));
 }
 $('start').onclick=$('retry').onclick=start;
 $('pause').onclick=pause;
@@ -352,7 +354,16 @@ modes.forEach(b=>b.onclick=()=>{
   modes.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
   $('rules').textContent=rules[menuMode];
 });
-$('character').onchange=previewRunner;
+const portraits=names.map((name,i)=>{
+  const button=document.createElement('button');
+  button.setAttribute('aria-label',name);
+  button.setAttribute('aria-pressed',String(i===game.chosen));
+  button.style.setProperty('--accent',colors[i]);
+  button.disabled=true;
+  button.onclick=()=>{game.chosen=i;previewRunner()};
+  $('portraits').append(button);
+  return button;
+});
 $('controls').textContent=mobile ? 'Swipe ↑ to jump · ↓ to duck · ↑ twice for Double Rifts' : '↑ Jump  ·  ↓ Duck  ·  ↑ twice for Double Rifts  ·  P Pause';
 const display=displayController();
 const isApple=/iPhone|iPod|iPad/.test(navigator.userAgent) ||
@@ -392,7 +403,14 @@ async function loadRunner(i) {
     loader.loadAsync(path+'.glb'),
     mobile ? fetch(path+'.lod').then(r=>r.ok?r.arrayBuffer():null).catch(()=>null) : null
   ]);
-  actors.set(i,createActor(asset,i,scene,lod));
+  const actor=createActor(asset,i,scene,lod);
+  actors.set(i,actor);
+  const image=actor.portrait;
+  const canvas=document.createElement('canvas');
+  canvas.width=image.width;canvas.height=image.height;
+  canvas.getContext('2d').drawImage(image,0,0);
+  portraits[i].append(canvas);
+  portraits[i].disabled=false;
   $('start').textContent='Loading '+actors.size+' / '+names.length;
 }
 async function boot() {

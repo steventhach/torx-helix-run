@@ -1,6 +1,6 @@
 # TORX Helix Run for the web
 
-[Build 07](game/README.md) contains the Phase 5 game, runner models, arena assets, source, and tests. Run the game from this branch with Node 24.
+[Build 08](game/README.md) contains the Phase 6 arena, lighting, runner models, animation updates, and tests. Run the game from this branch with Node 24.
 
 ```sh
 cd Web/game

@@ -1,4 +1,4 @@
-# TORX Helix Run · Web Build 07
+# TORX Helix Run · Web Build 08
 
 This is the private web edition. The Windows and Unreal project in TorX Sys is separate. Run npm ci --ignore-scripts, npm test, and npm run build with Node 22.12+ or 24. Serve dist over HTTP or HTTPS. Three.js 0.188.0, Vite 7.3.8 and vendored ZzFX 1.4.1 are pinned.
 
@@ -29,5 +29,13 @@ The last 250 m add a Sprint indicator and gold and cyan speed lines at the edges
 On touch devices, all four modes use alternate triangle indices for active play. The selector and desktop keep full detail. The default four runners use 43,785 triangles on touch instead of 218,920. Run `node native/lod.mjs` from the project root after replacing the GLBs, then run `npm test`. The generator uses the simplifier supplied with the pinned Three.js package. The .lod files contain indices only. Missing files fall back to the full rigs. Audio buffers are prepared during countdown, and drawing buffer changes are applied before rendering.
 
 For phone QA, start Race, test a hit while leading, a Rift return, and a close chase. Pause and rotate, then resume. Look for a clear view of the next obstacle through the sprint, the summit time, and a clean countdown on restart. Repeat with reduced motion. Desktop touch emulation cannot measure phone GPU load or sustained thermal performance.
+
+## Phase 6 playtest
+
+The wet steel deck uses the original Deck and Vault textures, with a view-dependent reflection approximation and local light from the nearest bars. Cyan and amber LED strips follow both edges and stop at Rifts. The shaft adds service lights, structural bracing, vapor and bursts of sparks from rotating cabinet seams. Charged rods and scanning Shifters share a procedural arc texture. Lane arrows on Shifters stay hidden until lock. Landscape action prompts sit below the runners.
+
+Selection uses the neutral face images already embedded in the five GLBs. The 3D menu preview has a calmer expression, softer lighting and a more frontal camera. A small circular filter smooths the run loop on load. The new stride cadence, hip sway and shoulder motion are visual only. Race speed, input timing, physics, camera tracking and mobile mesh detail are unchanged.
+
+On phones, check whether the sparks and arcs stay legible at top speed, including while several runners are still on screen. Check animation after repeated restarts. Reduced motion freezes the arc pattern, removes server sparks and holds ambient light effects steady.
 
 Multiplayer, XR, and music remain outside this build.

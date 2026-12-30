@@ -26,9 +26,15 @@ button{font-weight:750;text-transform:uppercase;letter-spacing:.07em}
 button:disabled{opacity:.65;cursor:wait}
 button:active{transform:scale(.98)}
 button:focus-visible,select:focus-visible{outline:2px solid white;outline-offset:2px}
-.picker{position:relative}
-.picker:after{content:"";position:absolute;right:20px;top:39%;width:8px;height:8px;transform:rotate(45deg);border:solid var(--cyan);border-width:0 2px 2px 0;pointer-events:none}
-select{appearance:none;width:100%;font-weight:700;padding:0 18px;border-left:4px solid var(--suit,#986aff)}
+.pilot{display:flex;justify-content:space-between;align-items:baseline}
+.pilot span{font-size:.85rem;text-transform:uppercase;font-weight:750;letter-spacing:.16em;color:#bdd5e1}
+#character{font-size:1.12rem;color:var(--suit,#ad86ff)}
+#portraits{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+#portraits button{padding:0;position:relative;overflow:hidden;height:clamp(60px,13vh,104px);border:1px solid #537080;background:#171a21}
+#portraits canvas{width:100%;height:100%;display:block;object-fit:contain;opacity:.78}
+#portraits button[aria-pressed=true]{border:2px solid var(--accent);box-shadow:0 2px 12px #0008}
+#portraits button[aria-pressed=true] canvas,#portraits button:hover canvas{opacity:1}
+#portraits button[aria-pressed=true]:after{content:'';position:absolute;inset:auto 22% 0;height:3px;background:var(--accent)}
 #modes{display:grid;grid-template-columns:.77fr 1.35fr .78fr 1.19fr;gap:5px}
 #modes button{font-size:.875rem;letter-spacing:.015em;padding:0 4px}
 button[aria-pressed=true]{border-color:var(--cyan);color:var(--cyan);background:#103b47df;box-shadow:inset 0 -2px var(--cyan)}
@@ -88,10 +94,17 @@ p{color:#d5e3ec;font-size:.92rem;line-height:1.4}
 :fullscreen #game{width:100%;height:100%}
 @media(max-height:445px) and (orientation:landscape){
   .brand{gap:34px}
+  .pilot{line-height:1}
+  #character{font-size:.93rem}
+  #portraits button{height:clamp(48px,16vh,67px)}
+  .setup{gap:5px}
+  .brand{margin-bottom:6px}
   .hint:not(#install){display:block}
 }
 @media(max-height:355px) and (orientation:landscape){
   #rules,.hint:not(#install){display:none}
+  .brand{margin-bottom:3px}
+  .pilot{display:none}
 }
 @media(max-width:440px) and (orientation:portrait){.brand h2{font-size:.95rem}.eyebrow{font-size:.72rem}}
 
@@ -123,6 +136,17 @@ p{color:#d5e3ec;font-size:.92rem;line-height:1.4}
 @media(max-width:340px){#modes button{font-size:.68rem}}
 
 #modeLabel{text-transform:uppercase}
+@media (orientation:landscape){
+  #cue:not(:empty){
+    top:auto;bottom:calc(var(--bottom) + 2vh);transform:translateX(-50%) skewX(-9deg);
+    padding:.32em 1.25em;background:linear-gradient(100deg,#06101bf7,#061423e8);
+    font-style:italic;border-bottom:2px solid currentColor;letter-spacing:.09em;
+  }
+  #danger{left:var(--left);transform:none;font-size:.76rem}
+}
+@media (orientation:landscape) and (max-width:710px){
+  #danger{top:calc(var(--top) + 55px);bottom:auto;left:auto;right:var(--right);font-size:.68rem}
+}
 #modeLabel.sprint{color:#ffca6b;text-shadow:0 0 16px #ff962080,0 2px 6px #000}
 #modeLabel.sprint:before{content:'';display:inline-block;width:24px;height:.75em;margin-right:8px;transform:skewX(-22deg);background:repeating-linear-gradient(90deg,currentColor 0 5px,transparent 5px 8px)}
 #summitStats{display:none}

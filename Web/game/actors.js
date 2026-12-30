@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {contactShadow,pose} from './visual.js';
+import {contactShadow,pose,smoothStride} from './visual.js';
 import {ease} from './core.js';
 
 export const colors = ['#ad86ff','#46a3ff','#35eed0','#ff4789','#ffbd44'];
@@ -40,16 +40,37 @@ export function createActor(asset, suit, scene, lod) {
   const clips = {};
   for (const clip of asset.animations) {
     const name = clip.name.toLowerCase();
+    if(name==='run')smoothStride(clip);
     const action = mixer.clipAction(clip).play();
     action.setLoop(T.LoopOnce,1);
     action.clampWhenFinished=true;
     action.paused=true;
     clips[name] = action;
   }
+  let face;
   model.traverse(child => {
     if (!child.isSkinnedMesh) return;
     child.frustumCulled = false;
     const m = child.material;
+    if(child.morphTargetInfluences){
+      face=child;
+      m.roughness=.93;
+      m.metalness=0;
+      // Face sheets already contain soft portrait lighting. Keep detail
+      // through the moving highlights on the forehead and cheekbones.
+      m.color.setScalar(.48);
+      m.emissiveMap=m.map;
+      m.emissive.setScalar(.32);
+    }
+    if(!m.map){
+      m.roughness=.72;
+      m.metalness=.12;
+      // Suppress the broad blue specular reflection on dark hair strands.
+      m.onBeforeCompile=shader=>{
+        shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',
+          'outgoingLight *= mix(.23,1.,smoothstep(.025,.11,max(vColor.r,max(vColor.g,vColor.b))));\n#include <opaque_fragment>');
+      };
+    }
     if (m.map) {
       m.map.anisotropy = 2;
       m.metalness = Math.min(.16,m.metalness);
@@ -57,7 +78,7 @@ export function createActor(asset, suit, scene, lod) {
   });
   const footprint = new T.Group();
   const shadow = new T.Mesh(new T.PlaneGeometry(2,2),contactShadow());
-  const actor = {group,shadow,mixer,actions:clips,
+  const actor = {group,shadow,mixer,actions:clips,face,head:model.getObjectByName('Head'),
     hips:model.getObjectByName('Hips'),spine:model.getObjectByName('Spine'),
     duckLean:new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),-1.14)};
   const ring = new T.Mesh(new T.RingGeometry(.411,.435,48),
@@ -101,12 +122,13 @@ export function createActor(asset, suit, scene, lod) {
       flare.material.opacity=1-pulse/.36;
     }
     footprint.position.copy(base);
+    footprint.position.y+=.024;
     footprint.rotation.set(Math.atan(.12),angle,0,'YXZ');
 
-    shadow.material.opacity = .64-.4*p.air(now);
+    shadow.material.opacity = .95-.52*p.air(now);
     ring.scale.setScalar(player ? 1.12 : .86);
     ring.visible = !menu;
   }
   function hide() { group.visible = footprint.visible = false; }
-  return {update,hide};
+  return {update,hide,portrait:face.material.map.image};
 }

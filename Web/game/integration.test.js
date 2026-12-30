@@ -6,7 +6,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {clone} from 'three/addons/utils/SkeletonUtils.js';
 import {displayController} from './display.js';
 import {mobileDetail} from './actors.js';
-import {pose} from './visual.js';
+import {pose,smoothStride} from './visual.js';
 import {Game,names} from './core.js';
 
 test('fullscreen request is synchronous, respects denial and standalone mode',async()=>{
@@ -62,11 +62,28 @@ test('all original rigs import, clone and animate on the web gameplay clock',asy
     indices.forEach((geo,i)=>assert.equal(geo.index,full[i]));
     assert.throws(()=>mobileDetail(body,lodBytes.slice(0,-2)));
     const mixer=new T.AnimationMixer(body),actions={};
+    const run=gltf.animations.find(clip=>clip.name==='Run');
+    smoothStride(run);
+    for(const track of run.tracks){
+      const size=track.getValueSize(),v=track.values;
+      assert.ok(v.every(Number.isFinite));
+      for(let j=0;j<size;j++)assert.ok(Math.abs(v[j]-v[v.length-size+j])<1e-6);
+      if(size===4)for(let j=0;j<v.length;j+=4)
+        assert.ok(Math.abs(Math.hypot(...v.subarray(j,j+4))-1)<1e-5);
+    }
     for(const clip of gltf.animations){
       const a=mixer.clipAction(clip);a.setLoop(T.LoopOnce,1);a.clampWhenFinished=true;a.play();a.paused=true;actions[clip.name.toLowerCase()]=a;
     }
     const a={mixer,actions,group:new T.Group(),shadow:new T.Group(),hips:body.getObjectByName('Hips'),spine:body.getObjectByName('Spine'),duckLean:new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),-1.14)};
+    a.head=body.getObjectByName('Head');
+    a.face=body.getObjectByName(name+'Face');
     const g=new Game();g.chosen=id;g.mode='solo';g.begin(21);g.step(3);const p=g.runners[0];
+    g.phase='hangar';
+    pose(a,p,0,g,.17);
+    const head=a.head.quaternion.clone();
+    pose(a,p,0,g,.17);
+    assert.ok(head.angleTo(a.head.quaternion)<.001);
+    g.phase='race';
     for(const [move,t,lo,hi] of [['run',0,.60,1.08],['jump',.245,1.5,1.7],['duck',.25,.4,.45],['run',.54,.6,1.08]]){
       if(move!=='run')g.action(move);g.step(t);pose(a,p,0,g,0);
       body.updateMatrixWorld(true);

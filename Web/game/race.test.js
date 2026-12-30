@@ -3,8 +3,27 @@ import assert from 'node:assert/strict';
 import * as T from 'three';
 import {Game,FINISH,SPACE,GAIN,exits,lanes,RADIUS,raceLens} from './core.js';
 import {shifterHeight} from './gates.js';
+import {wetDeck} from './deck.js';
 import {bindSwipes} from './swipes.js';
 import {finalStretch,RaceCamera,edgeRoom,sprintPower,mobileResolutionScale} from './race-presentation.js';
+
+test('wet deck follows the Shifter lock on race time, ignores gaps and resets after a run',()=>{
+  const holes=Array.from({length:4},()=>new T.Vector2(1000,1000));
+  const floor=wetDeck(null,null,holes);
+  const bars=floor.material.uniforms.bars.value;
+  const gates=[{mark:42,width:4},{mark:51,kind:'shifter',needs:'duck',lock:8},
+    {mark:64,charged:true}];
+  floor.update(103,40,gates,0,true,7.99);
+  assert.equal(bars[0].x,11);
+  assert.ok(bars[0].w>bars[0].y);
+  assert.equal(bars[1].x,24);
+  assert.ok(bars[1].w>bars[1].z);
+  floor.update(104,41,gates,0,true,8);
+  assert.ok(bars[0].y>bars[0].w);
+  floor.update(105,0,[],0,false,0);
+  assert.ok(bars.every(v=>v.x===1000));
+  assert.equal(floor.material.uniforms.phase.value,0);
+});
 
 test('Race camera damps gains and setbacks without a snap or frame-rate bias',()=>{
   const trace=hz=>{
