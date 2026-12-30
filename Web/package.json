@@ -1,0 +1,12 @@
+{
+  "name": "torx-helix-web-toolkit",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:toolkit": "node --test tests/zzfx.test.mjs"
+  },
+  "dependencies": {
+    "zzfx": "file:vendor/zzfx"
+  }
+}

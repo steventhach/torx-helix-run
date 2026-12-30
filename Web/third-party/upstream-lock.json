@@ -1,0 +1,173 @@
+{
+  "schema": 1,
+  "upstreamCommits": {
+    "KilledByAPixel/ZzFX": "7e0cd48da2c1cb6b16b4a7ad7e87bf3f0cf321b8",
+    "gamedev-skills/awesome-gamedev-agent-skills": "07bce98d05ba2a91b191a1e5fc543d9ea53dc6d1",
+    "0x0funky/agent-sprite-forge": "b04eff2879d7197150dc0cc62ced638d3f0ddeb8",
+    "microsoft/TRELLIS": "193e0502b5cb3eb5997ec457d5340e95d09b158e",
+    "playcanvas/engine": "c76b6ff5c608484d46be0047803697ef97634b68"
+  },
+  "files": {
+    "Web/.agents/skills/camera-systems/SKILL.md": {
+      "repo": "gamedev-skills/awesome-gamedev-agent-skills",
+      "path": "skills/disciplines/camera-systems/SKILL.md",
+      "commit": "07bce98d05ba2a91b191a1e5fc543d9ea53dc6d1",
+      "blob": "bc96fe97fed9ad8d896b02c84f99aaf5ca465ddd",
+      "sha256": "450c13930bcd3a5fdef74edee57f5c514168ccd30da61462bae088abc09d4920"
+    },
+    "Web/.agents/skills/camera-systems/references/follow-and-framing.md": {
+      "repo": "gamedev-skills/awesome-gamedev-agent-skills",
+      "path": "skills/disciplines/camera-systems/references/follow-and-framing.md",
+      "commit": "07bce98d05ba2a91b191a1e5fc543d9ea53dc6d1",
+      "blob": "81daa6677b3840d34ad599e9264fcdcf1136a06d",
+      "sha256": "23b74002c99931d7ec1dae787d030311f0817b31cb55bff5eac39be4faf94a20"
+    },
+    "Web/.agents/skills/game-feel/SKILL.md": {
+      "repo": "gamedev-skills/awesome-gamedev-agent-skills",
+      "path": "skills/disciplines/game-feel/SKILL.md",
+      "commit": "07bce98d05ba2a91b191a1e5fc543d9ea53dc6d1",
+      "blob": "50506ab2e2abba3393c9125e0dd412dbc52a1cc5",
+      "sha256": "c95f387aff35f84f7830dbd213db6d3891be636b8723ca12901440cf7b3ce03a"
+    },
+    "Web/.agents/skills/game-feel/references/feedback-recipes.md": {
+      "repo": "gamedev-skills/awesome-gamedev-agent-skills",
+      "path": "skills/disciplines/game-feel/references/feedback-recipes.md",
+      "commit": "07bce98d05ba2a91b191a1e5fc543d9ea53dc6d1",
+      "blob": "9fe3235235f5460638fa38609d64675c2698157c",
+      "sha256": "566d115236e67365c20a63a027c5a2bf23d1dff4372b6bf3612232385525aee2"
+    },
+    "Web/.agents/skills/input-systems/SKILL.md": {
+      "repo": "gamedev-skills/awesome-gamedev-agent-skills",
+      "path": "skills/disciplines/input-systems/SKILL.md",
+      "commit": "07bce98d05ba2a91b191a1e5fc543d9ea53dc6d1",
+      "blob": "8012ba64950846fee30544667bd9570641934890",
+      "sha256": "25374902e6e4451e48068b1f7d4aa36e14cc6538572de7b8a4dc7d8c235a0b08"
+    },
+    "Web/.agents/skills/input-systems/references/buffering-and-accessibility.md": {
+      "repo": "gamedev-skills/awesome-gamedev-agent-skills",
+      "path": "skills/disciplines/input-systems/references/buffering-and-accessibility.md",
+      "commit": "07bce98d05ba2a91b191a1e5fc543d9ea53dc6d1",
+      "blob": "6ba8875651873572c2bb35b65745e06094c29d25",
+      "sha256": "0bf447427d7c05fa1fb702fce4d866df4cecc8e1643d6bfeeb1e27b7648372ea"
+    },
+    "Web/.agents/skills/performance-optimization/SKILL.md": {
+      "repo": "gamedev-skills/awesome-gamedev-agent-skills",
+      "path": "skills/disciplines/performance-optimization/SKILL.md",
+      "commit": "07bce98d05ba2a91b191a1e5fc543d9ea53dc6d1",
+      "blob": "8b88d3db9948a31113712e8b3b0fb111be469aaa",
+      "sha256": "e7013779f46d79bc33f3ab96e29ff44205b847455bb8fec572f3ab89bb1dc1b8"
+    },
+    "Web/.agents/skills/performance-optimization/assets/frame_stats.gd": {
+      "repo": "gamedev-skills/awesome-gamedev-agent-skills",
+      "path": "skills/disciplines/performance-optimization/assets/frame_stats.gd",
+      "commit": "07bce98d05ba2a91b191a1e5fc543d9ea53dc6d1",
+      "blob": "8e763732d55043a527b190e89763d77b56909b40",
+      "sha256": "d6c69f7b2459b1e3883d3164eade0bb9758d4e475a2901813a9c28f61ef26e46"
+    },
+    "Web/.agents/skills/performance-optimization/references/profiling-and-budgets.md": {
+      "repo": "gamedev-skills/awesome-gamedev-agent-skills",
+      "path": "skills/disciplines/performance-optimization/references/profiling-and-budgets.md",
+      "commit": "07bce98d05ba2a91b191a1e5fc543d9ea53dc6d1",
+      "blob": "830f3902799c9f68d30d0700482989a196305dd6",
+      "sha256": "c7ac68c91c896d095c231a250a052b512d239f0bf37d49e1da63c90267623f52"
+    },
+    "Web/.agents/skills/threejs-gltf-loading/SKILL.md": {
+      "repo": "gamedev-skills/awesome-gamedev-agent-skills",
+      "path": "skills/web-engines/threejs-gltf-loading/SKILL.md",
+      "commit": "07bce98d05ba2a91b191a1e5fc543d9ea53dc6d1",
+      "blob": "e79b813243b262a95d05237660cba030b7744238",
+      "sha256": "71deccd28d6c211b5ec635e0683ed3769bbee39ea971ac96c9661b5c10e89578"
+    },
+    "Web/.agents/skills/threejs-gltf-loading/references/loaders-and-animation.md": {
+      "repo": "gamedev-skills/awesome-gamedev-agent-skills",
+      "path": "skills/web-engines/threejs-gltf-loading/references/loaders-and-animation.md",
+      "commit": "07bce98d05ba2a91b191a1e5fc543d9ea53dc6d1",
+      "blob": "ab9ccaf013b5ac9f2a96e4528323226f2837ac2c",
+      "sha256": "e7ece454113f0398edad60fd4d1ae3820fe61c57b83692fa303742f8435267df"
+    },
+    "Web/.agents/skills/threejs-materials-lighting/SKILL.md": {
+      "repo": "gamedev-skills/awesome-gamedev-agent-skills",
+      "path": "skills/web-engines/threejs-materials-lighting/SKILL.md",
+      "commit": "07bce98d05ba2a91b191a1e5fc543d9ea53dc6d1",
+      "blob": "4d9259495d050c329d5bcdb884e2d519aafaa70b",
+      "sha256": "714b371e3dacf53f2aed8a2e3db0169a92ad390cb7a44d59170d7339b2c3bbd5"
+    },
+    "Web/.agents/skills/threejs-materials-lighting/references/materials-lights-table.md": {
+      "repo": "gamedev-skills/awesome-gamedev-agent-skills",
+      "path": "skills/web-engines/threejs-materials-lighting/references/materials-lights-table.md",
+      "commit": "07bce98d05ba2a91b191a1e5fc543d9ea53dc6d1",
+      "blob": "ca2ecb89d792b4b11404110fdd84b42858836a54",
+      "sha256": "4fe5cdac71c2fc0bc5ab559974c840c221bbdf737fccaa74d9afb810675da198"
+    },
+    "Web/.agents/skills/threejs-scene-setup/SKILL.md": {
+      "repo": "gamedev-skills/awesome-gamedev-agent-skills",
+      "path": "skills/web-engines/threejs-scene-setup/SKILL.md",
+      "commit": "07bce98d05ba2a91b191a1e5fc543d9ea53dc6d1",
+      "blob": "e06598cfb293d27224f52c1ecd7e96e288a535df",
+      "sha256": "8819922796c4674af917be1759c9499d5856b0b970909c77d6cb2f5ab36728f7"
+    },
+    "Web/.agents/skills/threejs-scene-setup/references/scene-graph.md": {
+      "repo": "gamedev-skills/awesome-gamedev-agent-skills",
+      "path": "skills/web-engines/threejs-scene-setup/references/scene-graph.md",
+      "commit": "07bce98d05ba2a91b191a1e5fc543d9ea53dc6d1",
+      "blob": "9d0a4736c6b8bb52168f8185da1bb5bace3e83c0",
+      "sha256": "5fe5c2d797d3cb221c46adc811c13e47a5fd814544d25eac89dc1e0b9f59e85f"
+    },
+    "Web/.agents/skills/web-game-playtest/SKILL.md": {
+      "repo": "gamedev-skills/awesome-gamedev-agent-skills",
+      "path": "skills/web-engines/web-game-playtest/SKILL.md",
+      "commit": "07bce98d05ba2a91b191a1e5fc543d9ea53dc6d1",
+      "blob": "83f5837bb4b42ab1e2b10bd1fb0837962dc5baa1",
+      "sha256": "342722fa287f2c35718cea076d2045a373ca95e183483ebd9e992532cb4a4c4b"
+    },
+    "Web/.agents/skills/web-game-playtest/agents/openai.yaml": {
+      "repo": "gamedev-skills/awesome-gamedev-agent-skills",
+      "path": "skills/web-engines/web-game-playtest/agents/openai.yaml",
+      "commit": "07bce98d05ba2a91b191a1e5fc543d9ea53dc6d1",
+      "blob": "5008635980cda556f1c72009c429bf229ae7f5c2",
+      "sha256": "9ecf9f5283933f1dd936d31e903862ce2b21a1dbf0f5e98bf9d894339e7eb6bb"
+    },
+    "Web/.agents/skills/web-game-playtest/references/browser-plans.md": {
+      "repo": "gamedev-skills/awesome-gamedev-agent-skills",
+      "path": "skills/web-engines/web-game-playtest/references/browser-plans.md",
+      "commit": "07bce98d05ba2a91b191a1e5fc543d9ea53dc6d1",
+      "blob": "327efce28b5b63b06cfc847a8107f1a818b60e1a",
+      "sha256": "06afa51ff23714416be796c476dd917b3b92dbdea0e0c415fd920385ee70d140"
+    },
+    "Web/.agents/skills/web-game-playtest/scripts/playtest.mjs": {
+      "repo": "gamedev-skills/awesome-gamedev-agent-skills",
+      "path": "skills/web-engines/web-game-playtest/scripts/playtest.mjs",
+      "commit": "07bce98d05ba2a91b191a1e5fc543d9ea53dc6d1",
+      "blob": "b65649ff5ba715aed56e06268c303b865360d78d",
+      "sha256": "feae01bc8d3fcd748f202d4ecade561c5b6149c2a737df994e0a2870bab41c7f"
+    },
+    "Web/third-party/gamedev-skills/LICENSE": {
+      "repo": "gamedev-skills/awesome-gamedev-agent-skills",
+      "path": "LICENSE",
+      "commit": "07bce98d05ba2a91b191a1e5fc543d9ea53dc6d1",
+      "blob": "c7fc0c6d59cb8129a0e30fe13f5a6118f3933c44",
+      "sha256": "6f82dcfeb95a1c0a0452180a3b16f21bf82111780018fed59d95a052b5b75f6c"
+    },
+    "Web/third-party/gamedev-skills/NOTICE": {
+      "repo": "gamedev-skills/awesome-gamedev-agent-skills",
+      "path": "NOTICE",
+      "commit": "07bce98d05ba2a91b191a1e5fc543d9ea53dc6d1",
+      "blob": "d4204881c3f79f39151a53a6aae476b188a8c51f",
+      "sha256": "2dcb65b1c5be24e5ba11e937f3996100f4e980d8cf8ac5b30ba1d70dae6c40f8"
+    },
+    "Web/vendor/zzfx/LICENSE": {
+      "repo": "KilledByAPixel/ZzFX",
+      "path": "LICENSE",
+      "commit": "7e0cd48da2c1cb6b16b4a7ad7e87bf3f0cf321b8",
+      "blob": "947b8a3d77c10950246eeee7992d49797ffed948",
+      "sha256": "3cc22a9ed0b1dd02189c1b6f4edb14847623f043589cc78b24ab839ef09b6e36"
+    },
+    "Web/vendor/zzfx/ZzFX.js": {
+      "repo": "KilledByAPixel/ZzFX",
+      "path": "ZzFX.js",
+      "commit": "7e0cd48da2c1cb6b16b4a7ad7e87bf3f0cf321b8",
+      "blob": "974115f5e76d7139460cda69b5aaf63565307ed5",
+      "sha256": "48a45bcd50332a569e91288f0f410d88539d14be87fb410d7e7c52e476971d75"
+    }
+  }
+}
