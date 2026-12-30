@@ -30,7 +30,7 @@ Watch the rods in your lane. Rivals may reach the same rod earlier or later.
 The chase camera widens as the runners separate.
 
 Run automatically. Watch the amber bars and listen for the two-tap
-jump cue. For white bars, use the duck timing box and low buzz.
+jump cue. For white bars, watch for the down arrows and listen for the low buzz.
 
 Amber low rod / up arrow     Jump with Space, A or the left mouse button.
 White high rod / down arrow  Duck with Down, B or the right mouse button.

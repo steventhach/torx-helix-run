@@ -110,12 +110,41 @@ inline void visor(Geo& m,const Game& g){
     inscription(m,p-Z*.208f,hang?"X MODE    Y RUNNER":paused?"X RESUME   B MENU":"A RETRY   B MENU",.11f,silver);
     inscription(m,p-Z*.48f,hang?"A START":"A JUMP    B DUCK",.139f,amber);
 }
+inline float railPhase(float s,float time,float side){
+    float phase=s/8.f-time*1.25f+(side>0?.38f:0.f);
+    return phase-std::floor(phase);
+}
+inline void animatedRails(Geo& m,const Game& g){
+    const float step=tau*radius/(m.lite?72.f:132.f);
+    const float clock=float(std::fmod(g.now,60.));
+    for(int i=int(-8/step);i<int(26/step);++i){
+        float start=(float(i)+.111f)*step;
+        float end=(float(i)+.889f)*step;
+        float middle=(start+end)*.5f;
+        for(float side:{-1.f,1.f}){
+            float phase=railPhase(middle,clock,side);
+            float pulse=ease((phase-.06f)/.15f)*(1-ease((phase-.38f)/.13f));
+            if(pulse<.015f)continue;
+            V sweep=blend({3.6f,1.37f,.19f},{.29f,2.08f,4.4f},ease((phase-.19f)/.105f));
+            sweep=blend(sweep,{1.13f,3.45f,.68f},ease((phase-.34f)/.075f));
+            V color=blend({1.23f,.24f,.015f},sweep,pulse);
+            float x=side*3.12f;
+            m.panel(deck(start,x-.030f,.019f),deck(start,x+.030f,.019f),
+                    deck(end,x+.030f,.019f),deck(end,x-.030f,.019f),color);
+            // The side lens sits just outside the glass tube, between the metal collars.
+            float outside=x+.244f*side;
+            m.panel(deck(start,outside,-.143f),deck(end,outside,-.143f),
+                    deck(end,outside,-.095f),deck(start,outside,-.095f),color*.85f);
+        }
+    }
+}
 inline void dynamicScene(Geo& m,const Game& g,bool vr=false){
     m.clear();
     const auto& you=g.run[0];
     float reference=g.originShift(vr);
     double travelled=g.viewDistance(vr);
     mapParticles(m,g,vr);
+    animatedRails(m,g);
     float offset=float(std::fmod(travelled,2.));
     for(int i=-5;i<=12;i++){
         float s=i*2.f-offset;

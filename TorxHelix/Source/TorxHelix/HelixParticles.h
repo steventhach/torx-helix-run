@@ -17,7 +17,7 @@ inline float loopTime(double time,float period){
 }
 // A tapered, crossed pair of ribbons. Visible from both eyes and in the
 // reflection pass, with no sorting or camera orientation dependency.
-inline void filament(Geo& m,V tail,V head,float width,V color){
+inline void filament(Geo& m,V tail,V head,float width,V color,float tailGlow=.18f){
     V span=head-tail;
     if(width<.001f||span.dot(span)<.000001f)return;
     V axis=span.unit();
@@ -25,7 +25,7 @@ inline void filament(Geo& m,V tail,V head,float width,V color){
     auto strip=[&](V direction,V normal){
         auto index=m.size();
         V w=direction*width;
-        m.add(tail-w*.16f,normal,color*.18f);
+        m.add(tail-w*.16f,normal,color*tailGlow);
         m.add(tail+w*.16f,normal,color*.18f);
         m.add(head+w,normal,color);
         m.add(head-w,normal,color);
@@ -42,19 +42,48 @@ inline void quarkBurst(Geo& m,V source,V across,V along,float age,unsigned seed,
         float time=age-(1+ionNoise(key))*(falling?.17f:.049f);
         int index=(seed+13u*j)%(falling?36u:48u);
         float duration=falling?baked::showerDuration:baked::sparkDuration;
-        float life=duration*(.79f+ionNoise(key+1)*.19f);
+        float life=duration*(.62f+ionNoise(key+1)*.25f);
         if(time<=0||time>=life)continue;
-        float size=(falling?baked::showerSize[index]:baked::sparkSize[index])*.0001f;
-        auto point=[&](float t){
-            V p=falling?pathAt(baked::shower[index],t,duration):pathAt(baked::spark[index],t,duration);
+        float width=(falling?baked::showerSize[index]:baked::sparkSize[index])*.0001f;
+        auto point=[&](float age){
+            V p=falling?pathAt(baked::shower[index],age,duration):pathAt(baked::spark[index],age,duration);
             return source+across*p.x+along*p.y+Z*p.z;
         };
-        V head=point(time),tail=point(time-(falling?.046f:.029f));
-        float fade=intensity*ease(time/.023f)*(1-ease((time/life-.44f)/.56f));
-        V start=electric?V{.88f,4.6f,9.2f}:V{7.8f,3.12f,.45f};
-        V end=electric?V{.085f,.54f,1.8f}:V{2.37f,.27f,.026f};
-        V hot=blend(start,end,sat(time/life));
-        filament(m,tail,head,size*(.81f+.51f*fade),hot*fade);
+        auto deckDepth=[](V p){
+            V radial=p+X*radius;
+            float fromEdge=radial.x*radial.x+radial.y*radial.y;
+            if(fromEdge<(radius-3.1f)*(radius-3.1f)||fromEdge>(radius+3.1f)*(radius+3.1f))return 0.f;
+            return (std::max)(0.f, std::atan2(radial.y,radial.x)*radius*rise+.023f-p.z);
+        };
+        V head=point(time);
+        float depth=deckDepth(head);
+        if(depth>.32f)continue;
+        const float ageFraction=sat(time/life);
+        float brightness=intensity*ease(time/.012f)*(1-ease((ageFraction-.18f)/.82f))*(1-ease(depth/.32f));
+        float glint=.79f+.21f*ionNoise(key+5u+unsigned(time*43.f));
+        V white=electric?V{2.4f,5.5f,10.f}:V{10.2f,6.7f,2.86f};
+        V ember=electric?V{.04f,.48f,1.95f}:V{3.28f,.39f,.035f};
+        V hot=blend(white,ember,ease(ageFraction*1.63f))*(brightness*glint);
+        if(brightness<.025f)continue;
+        const int sections=m.lite?1:3;
+        float exposure=falling?.069f:.052f;
+        for(int n=sections;n>0;--n){
+            float back=float(n)/sections;
+            float front=float(n-1)/sections;
+            V tail=point(time-exposure*back),tip=point(time-exposure*front);
+            float floorTail=deckDepth(tail),floorTip=deckDepth(tip);
+            if(floorTip>.32f||floorTail>.32f)continue;
+            tail.z+=floorTail*1.18f;tip.z+=floorTip*1.18f;
+            float power=1-front*.79f;
+            filament(m,tail,tip,width*.67f*power,hot*power,.63f);
+        }
+        if(!m.lite&&j%7==4&&time>.07f&&time<.29f&&depth==0){
+            float t=time-.07f;
+            float side=ionNoise(key+13u);
+            V root=point(time-.027f);
+            V end=root+(across*(.22f+side)+along*.41f)*t*1.38f-Z*(4.9f*t*t);
+            filament(m,blend(root,end,.52f),end,width*.35f,hot*.61f);
+        }
     }
 }
 inline void mapParticles(Geo& m,const Game& g,bool vr){

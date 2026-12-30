@@ -130,24 +130,9 @@ struct Hud {
                 text(L"OUT   /   SPECTATING",415,590,450,22,coral,1);
                 text(L"R  RESTART      ESC  MENU",415,633,450,16,milk,1,1);
             }else{
-                const Rod& r=g.target();
-                if(r.needs==Move::Duck){
-                    float progress=sat(1-float(g.until())/.96f);
-                    rect(479,575,322,97,night,.94f);
-                    rect(497,651,286,5,0x283d4c);rect(497,651,286*progress,5,hot);
-                    rect(655,647,2,12,milk);
-                    for(int i=0;i<2;i++)for(float side:{-1.f,1.f})
-                        line(518,615+i*10,518+13*side,606+i*10,4,hot);
-                    text(L"DUCK",552,594,192,32,hot,0,2);
-                    text(L"B / DOWN",682,607,100,15,milk,2,1);
-                    if(r.kind||g.until()<.433)
-                        text(r.kind==2?L"ARC DISCHARGE":L"NOW",493,577,292,13,hot,1,1);
-                }
                 if(g.now-p.struck<.44){rect(506,122,268,45,night,.89f);text((p.electricHit?L"SHOCK    ":L"HIT    ")+num(p.hits)+L" / 7",506,131,268,21,p.electricHit?0x7deaff:coral,1,1);}
                 else if(g.now-p.scored<.38){rect(535,122,210,44,night,.86f);text(L"+1    STREAK "+num(p.streak),535,133,210,18,sea,1,1);}
             }
-            rect(34,636,310,36,night,.84f);
-            text(L"P  PAUSE   V  VIEW   F2  GRAPHICS",48,646,290,14,frost,0,1);
         }
     }
     void results(const Game& g){

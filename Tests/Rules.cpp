@@ -57,16 +57,25 @@ int main(){
     g.begin();
     double old=0;
     float oldSpeed=0;
-    int types[3]={};
+    int types[3]={},runLength=0,triples=0,shortGaps=0,longGaps=0;
+    Move last=Move::Run;
+    double mark=0;
     for(int i=0;i<15000;++i){
         auto r=g.gates[0];++types[r.kind];
         assert(r.at-old>.485&&fabs(Game::travel(r.at)-r.mark)<1e-6);
         assert(g.speed()>=oldSpeed);
+        double gap=r.mark-mark;
+        assert(gap>=8.1999&&gap<=14.321);
+        shortGaps+=gap<9.55;longGaps+=gap>12.0;
+        runLength=r.needs==last?runLength+1:1;
+        assert(runLength<=3);
+        triples+=runLength==3;
+        last=r.needs;mark=r.mark;
         oldSpeed=g.speed();old=r.at;
         crossGate(g,true);
         assert(g.run[0].points==i+1&&g.run[0].hits==0);
     }
-    assert(types[1]>500&&types[2]>500);puts("PASS  15000 consecutive clears, speed curve, collision timing, both special hazards");
+    assert(types[1]>500&&types[2]>500&&shortGaps>1500&&longGaps>1000&&triples>100);puts("PASS  15000 consecutive clears, speed curve, collision timing, both special hazards");
     g.begin();tick(g,g.gates[0].at+3-.9);g.action(Move::Jump);tick(g,.91);
     assert(g.run[0].hits==1);
     g.action(Move::Duck);tick(g,Game::crossing(g.gates[2],1)-g.now+.005);

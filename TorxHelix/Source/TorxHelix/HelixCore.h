@@ -23,8 +23,8 @@ struct Rod {
     Move needs=Move::Jump;
     int kind=0; // 1 coolant spill, 2 electrical curtain
     int number=0;
-    // Cosmetic surges are independent of obstacle difficulty and the AI random stream.
-    bool charged()const{return kind==2||(kind==0&&(number==3||(number>=6&&number%4==2)));}
+    bool extraCharge=false;
+    bool charged()const{return kind==2||extraCharge;}
 };
 struct Runner {
     int suit=0, points=0, hits=0, streak=0, peak=0;
@@ -93,6 +93,8 @@ struct Game {
     bool warned=false, firstPerson=false, sounds=true, rumble=true, music=true, speedEffects=true;
     double now=0, distance=0, clock=0;
     Move previous=Move::Run;
+    Move lastRodMove=Move::Run;
+    int repeatedMoves=0,nextHazard=0,lastCharged=0;
     unsigned int layout=1, brains=2;
     int count()const{return mode==Mode::Solo?1:4;}
     static float roll(unsigned int& n){n^=n<<13;n^=n>>17;n^=n<<5;return float(n>>8)*(1.f/16777216.f);}
@@ -165,26 +167,45 @@ struct Game {
         if(phase==Phase::Paused){phase=beforePause;return;}
         if(phase==Phase::Countdown||phase==Phase::Race){beforePause=phase;phase=Phase::Paused;run[0].release(now);}
     }
-    Rod makeRod(int index,double base, Move last, Move earlier){
-        Rod r; r.number=index;
-        float jitter=roll(layout);
-        double gap=index==1?10.3:(index%12==1?12.8:8.2+1.15*jitter);
-        r.mark=base+gap;
-        double t=r.mark/16.8;
-        for(int j=0;j<6;++j)t+=(r.mark-travel(t))/speedAt(t);
-        r.at=t;
-        r.needs=roll(layout)<.5?Move::Jump:Move::Duck;
-        if(index<5)r.needs=index==1||index==4?Move::Jump:Move::Duck;
-        else if(last==earlier&&r.needs==last)r.needs=last==Move::Jump?Move::Duck:Move::Jump;
-        if(index%7==0)r.kind=r.needs==Move::Jump?1:2;
-        return r;
+    Rod makeRod(int index,double base){
+        Rod rod;
+        rod.number=index;
+        const float jitter=roll(layout);
+        const float spacing=roll(layout);
+        // Leave room for the full setback. Mix tight pairs with longer recovery gaps.
+        double gap;
+        if(index==1)gap=10.3;
+        else if(index<5)gap=8.4+1.12*jitter;
+        else if(spacing<.36f)gap=8.2+1.35*jitter;
+        else if(spacing<.84f)gap=9.55+2.22*jitter;
+        else gap=11.77+2.55*jitter;
+        rod.mark=base+gap;
+        double crossingTime=rod.mark/16.8;
+        for(int j=0;j<6;++j)crossingTime+=(rod.mark-travel(crossingTime))/speedAt(crossingTime);
+        rod.at=crossingTime;
+
+        rod.needs=roll(layout)<.5f?Move::Jump:Move::Duck;
+        if(index<=4)rod.needs=index==1||index==4?Move::Jump:Move::Duck;
+        else if(repeatedMoves==3)rod.needs=lastRodMove==Move::Jump?Move::Duck:Move::Jump;
+        repeatedMoves=rod.needs==lastRodMove?repeatedMoves+1:1;
+        lastRodMove=rod.needs;
+
+        if(index==nextHazard){
+            rod.kind=rod.needs==Move::Jump?1:2;
+            nextHazard=index+4+int(roll(layout)*6.f);
+        }
+        rod.extraCharge=index==3||(index>=6&&!rod.kind&&index-lastCharged>=3&&roll(layout)<.21f);
+        if(rod.charged())lastCharged=index;
+        return rod;
     }
     void begin(unsigned int seed=0){
         ++serial; layout=seed?seed:0x96542b37u+unsigned(serial)*3019u;
         brains=layout^0x63a28d41u;if(!brains)brains=2;
         phase=Phase::Countdown;resetRunners();passed=numCues=0;
         now=-3.;distance=travel(now);previous=Move::Run;warned=false;
-        for(int i=0;i<4;++i)gates[i]=makeRod(i+1,i?gates[i-1].mark:0,i?gates[i-1].needs:Move::Run,i>1?gates[i-2].needs:Move::Run);
+        lastRodMove=Move::Run;repeatedMoves=0;lastCharged=0;
+        nextHazard=6+int(roll(layout)*4.f);
+        for(int i=0;i<4;++i)gates[i]=makeRod(i+1,i?gates[i-1].mark:0);
         message(Signal::Ready);for(int i=0;i<count();i++)plan(i,gates[0],Move::Run);
     }
     void action(Move m,bool pressed=true){
@@ -240,7 +261,7 @@ struct Game {
         best[int(mode)]=(std::max)(best[int(mode)],run[0].points);
         if(active==0||(active==1&&mode==Mode::Knockout)){phase=Phase::Finish;message(Signal::End);return;}
         for(int k=0;k<3;k++)gates[k]=gates[k+1];
-        gates[3]=makeRod(gates[2].number+1,gates[2].mark,gates[2].needs,gates[1].needs);
+        gates[3]=makeRod(gates[2].number+1,gates[2].mark);
         
     }
     void step(double dt){

@@ -81,13 +81,6 @@ void AHelixDisplay::DrawHUD(){
     }else if(!You.alive()){
         Box(401,574,478,82,Dark);Write(TEXT("SPECTATING      R  RETRY"),640,598,26,White,true);
     }else{
-        if(G.target().needs==helix::Move::Duck){
-            Box(445,569,390,103,Dark);
-            Write(TEXT("DUCK    DOWN / B"),640,592,27,White,true);
-            Box(464,641,352,7,Soft*.26f);
-            Box(464,641,352*helix::sat(1-float(G.until()/.96)),7,White);
-            Box(658,637,3,15,White);
-        }
         if(G.now-You.struck<.38)Write(FString::Printf(TEXT("HIT  %d / 7"),You.hits),640,104,23,FLinearColor::Red,true);
         else if(G.now-You.scored<.32)Write(TEXT("+1"),640,104,23,Cyan,true);
     }

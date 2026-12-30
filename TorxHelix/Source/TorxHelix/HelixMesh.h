@@ -188,7 +188,7 @@ inline void buildHall(Geo& m,bool filteredDividers=false){
             V run=B-A;
             m.lathe(A,B,.103f,.099f,ink,{{0,1},{1,1}},6,Z);
             V offset=radial((a+b)*.5f/radius)*(.058f*side);
-            m.tube(A+offset+run*.092f,B+offset-run*.092f,.071f,{4.6f,1.22f,.072f},lite?6:10);
+            m.tube(A+offset+run*.092f,B+offset-run*.092f,.071f,{1.16f,.29f,.022f},lite?6:10);
             m.tube(A-run*.088f+offset,B-run*.912f+offset,.091f,metal*.64f,8);
             m.lathe(deck(a,lip,.001f),deck(b,lip,.001f),.034f,.034f,metal,{{0,1},{1,1}},6);
             m.lathe(deck(a,lip,-.236f),deck(b,lip,-.236f),.036f,.036f,metal*.65f,{{0,1},{1,1}},6);
@@ -196,7 +196,7 @@ inline void buildHall(Geo& m,bool filteredDividers=false){
                 // Inset crown gives the pipe a visible face from the chase camera.
                 m.panel(deck(a,x-.052f,.012f),deck(a,x+.052f,.012f),deck(b,x+.052f,.012f),deck(b,x-.052f,.012f),ink);
                 float c=a+(b-a)*.105f,d=b-(b-a)*.105f;
-                m.panel(deck(c,x-.033f,.016f),deck(c,x+.033f,.016f),deck(d,x+.033f,.016f),deck(d,x-.033f,.016f),{3.8f,.93f,.051f});
+                m.panel(deck(c,x-.033f,.016f),deck(c,x+.033f,.016f),deck(d,x+.033f,.016f),deck(d,x-.033f,.016f),{1.1f,.26f,.025f});
             }
         }
         if(!lite&&i%4==0){

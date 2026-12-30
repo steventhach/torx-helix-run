@@ -231,7 +231,7 @@ struct Renderer {
             b.lens={mix(zoom,switchSign,shutter),shutter,menu?.666f:.50f,menu?.50f:.53f};
         }
         if(!vr){
-            b.rayInfo={rayShadows?1.f:0.f,float(moving.shadows.rods),antialias?1.f:0.f,0};
+            b.rayInfo={rayShadows?1.f:0.f,float(moving.shadows.rods),antialias?1.f:0.f,float(std::fmod(g.now,60.))};
             if(rayShadows)memcpy(b.blockers,moving.shadows.shape,sizeof(b.blockers));
             for(int i=0;i<g.count();i++){
                 const Runner& r=g.run[i];

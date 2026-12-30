@@ -157,7 +157,11 @@ float4 surface(Pixel p):SV_Target{
         if(status.w<.5)bounce=mirror*wet*(.59+fresnel*.56)*saturate(1.55-abs(s)*.082);
         else bounce=farTex*farTex*wet*.31;
         float led=exp(-abs(abs(r)-3.115)*6.9)*(.25+wet);
-        bounce+=float3(.55,.143,.008)*led*(1+surge.x);
+        float phase=frac(s/8-rayInfo.w*1.25+(r>0?.38:0));
+        float rail=smoothstep(.06,.21,phase)*(1-smoothstep(.38,.51,phase));
+        float3 tint=lerp(float3(.78,.31,.034),float3(.045,.29,.61),smoothstep(.19,.295,phase));
+        tint=lerp(tint,float3(.16,.44,.084),smoothstep(.34,.415,phase));
+        bounce+=lerp(float3(.185,.042,.003),tint,rail)*led*(1+surge.x*.5);
         bounce+=lightColor.rgb*.11*exp(-x*2.92)*wet;
         bounce+=float3(.066,.109,.132)*wet*pow(saturate(sin(r*3.3+.95+ripple*31)),10)*(.22+fresnel);
         if(status.w<.5){
