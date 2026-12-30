@@ -14,11 +14,13 @@ def ingest():
     lib.make_directory(folder)
     tasks = []
     for path in sorted(source.iterdir()):
-        if path.suffix.lower() not in ('.png', '.wav'):
+        if path.suffix.lower() not in ('.png', '.wav', '.ogg'):
             continue
         ident = path.stem.replace('-', '_')
         if path.suffix.lower()=='.wav':
             ident=ident.replace('SFX_', 'Drive_')
+        if path.suffix.lower()=='.ogg' and ident=='SFX_32':
+            ident='Race_Music'
         if ident in ('Helix_Run', 'Runners'):
             ident += '_Crew'
         if lib.does_asset_exist(folder + '/' + ident):
@@ -38,11 +40,12 @@ def ingest():
             texture.set_editor_property('never_stream', True)
             lib.save_loaded_asset(texture)
     for i in range(33):
-        if not lib.does_asset_exist(folder + '/Drive_%02d' % i):
+        name='Race_Music' if i==32 else 'Drive_%02d' % i
+        if not lib.does_asset_exist(folder + '/' + name):
             raise RuntimeError('Missing audio cue %d' % i)
 
         if i>=30:
-            bed=lib.load_asset(folder + '/Drive_%02d' % i)
+            bed=lib.load_asset(folder + '/' + name)
             if not bed.get_editor_property('looping'):
                 bed.set_editor_property('looping', True)
                 lib.save_loaded_asset(bed)

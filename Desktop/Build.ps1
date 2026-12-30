@@ -24,11 +24,15 @@ try {
     if ($LASTEXITCODE) { throw 'Could not archive OpenXR.' }
     rc.exe /nologo /fo BuildWork\Game.res Desktop\Game.rc
     if ($LASTEXITCODE) { throw 'Resource compilation failed.' }
-    cl.exe /nologo /O2 /EHsc /std:c++17 /MT /utf-8 /DUNICODE /D_UNICODE /W3 /ITorxHelix\Source\TorxHelix "/I$sdk\include" /Fo:BuildWork\Main.obj /Fe:Play\HelixRun.exe Desktop\Main.cpp /link /SUBSYSTEM:WINDOWS user32.lib ole32.lib gdi32.lib d3d11.lib dxgi.lib d3dcompiler.lib windowscodecs.lib d2d1.lib dwrite.lib xinput.lib xaudio2.lib advapi32.lib shlwapi.lib shell32.lib cfgmgr32.lib BuildWork\Game.res BuildWork\OpenXR.lib
+    cl.exe /nologo /TC /c /O2 /MT /DSTB_VORBIS_NO_STDIO /DSTB_VORBIS_NO_PUSHDATA_API /Fo:BuildWork\Vorbis.obj Desktop\External\stb\stb_vorbis.c
+    if ($LASTEXITCODE) { throw 'Vorbis decoder compilation failed.' }
+    cl.exe /nologo /O2 /EHsc /std:c++17 /MT /utf-8 /DUNICODE /D_UNICODE /W3 /ITorxHelix\Source\TorxHelix "/I$sdk\include" /Fo:BuildWork\Main.obj /Fe:Play\HelixRun.exe Desktop\Main.cpp /link /SUBSYSTEM:WINDOWS user32.lib ole32.lib gdi32.lib d3d11.lib dxgi.lib d3dcompiler.lib windowscodecs.lib d2d1.lib dwrite.lib xinput.lib xaudio2.lib advapi32.lib shlwapi.lib shell32.lib cfgmgr32.lib BuildWork\Game.res BuildWork\OpenXR.lib BuildWork\Vorbis.obj
     if ($LASTEXITCODE) { throw 'Windows game build failed.' }
     if ($RunTests) {
-        foreach ($name in 'Rules','Geometry') {
-            cl.exe /nologo /EHsc /O2 /std:c++17 /MT /W4 /ITorxHelix\Source\TorxHelix "/Fo:BuildWork\$name.obj" "/Fe:BuildWork\$name.exe" "Tests\$name.cpp"
+        foreach ($name in 'Rules','Geometry','Music') {
+            $extra = @()
+            if ($name -eq 'Music') { $extra += 'BuildWork\Vorbis.obj' }
+            cl.exe /nologo /EHsc /O2 /std:c++17 /MT /W4 /ITorxHelix\Source\TorxHelix "/Fo:BuildWork\$name.obj" "/Fe:BuildWork\$name.exe" "Tests\$name.cpp" @extra
             if ($LASTEXITCODE) { throw "Test build failed for $name." }
             & ".\BuildWork\$name.exe"
             if ($LASTEXITCODE) { throw "Failed test in $name." }

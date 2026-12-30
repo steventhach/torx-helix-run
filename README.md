@@ -14,7 +14,7 @@ F2 opens and closes the graphics panel and pauses active play. F3 cycles scene r
 
 ## Gameplay sound
 
-M toggles all sound. N toggles the original electronic soundtrack independently. It loops over 24 bars at 144 BPM and dips for warnings, hits and eliminations. A clean pass makes a brief rush of air. The seventh miss triggers a metal and glass crash for either a player or a rival.
+M toggles all sound. N toggles the supplied synthwave soundtrack independently. It loops at the cut point and dips for warnings, hits and eliminations. A clean pass makes a brief rush of air. The seventh miss triggers a metal and glass crash for either a player or a rival.
 
  Two soft taps call for a jump. A short rush of air follows takeoff. A single low buzz calls for a duck. The occasional [charged bar](Captures/Speed.png) adds an electrical crackle, bright arcs and reflected blue light. Contact triggers a [shock reaction](Captures/Shock.png) with a heavier zap and blue-white arcs that travel along the limbs as the runner recoils. The charge fades over 0.82 seconds, with the last arcs visible after the rod passes. First person shows the charge on the forearms. On an ordinary hit the runner loses balance and takes a recovery step. A new jump or duck takes priority. The arrows, timing, scoring and knockback rules stay the same. The mix lowers background detail around those warnings. Boot impacts follow the animation cycle, with separate sounds for landings, passing rods and impacts. The Windows build uses X3DAudio for positions and a mastering limiter where available. The 48 kHz bank combines original Sound-generated music, industrial ambience, boot, crash, electrical and pneumatic effects with custom synthesis, EQ and room reflections.
 

@@ -189,6 +189,11 @@ int smokeTest(){
         if(audio.voice[0]){
             XAUDIO2_VOICE_STATE state{};audio.voice[hallLoop-1]->GetState(&state);
             if(!state.BuffersQueued)return 5;
+            if(!audio.musicVoice)return 9;
+            audio.musicTick(true,0);
+            audio.musicVoice->GetState(&state,XAUDIO2_VOICE_NOSAMPLESPLAYED);
+            if(!audio.musicRunning||!state.BuffersQueued)return 10;
+            audio.musicTick(false,0);
         }
         desktop=&r;keyEvent('V',true);
         r.updateView(game,.06f,false);if(game.firstPerson)return 6;
@@ -234,7 +239,7 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE,PWSTR args,int){
             auto now=Clock::now();double dt=(std::min)(.099,std::chrono::duration<double>(now-prev).count());prev=now;
             audio.advance(float(dt));
             if(stereo)xr.poll(game);
-            if((stereo&&!xr.running)||(!stereo&&!focused)){if(audio.output)audio.output->SetVolume(0);Sleep(20);continue;}
+            if((stereo&&!xr.running)||(!stereo&&!focused)){if(audio.output)audio.output->SetVolume(0);audio.musicTick(false,0);Sleep(20);continue;}
 
             if(focused)pad();
             r.updateView(game,float(dt),preview);

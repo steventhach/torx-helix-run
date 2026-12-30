@@ -5,18 +5,25 @@
 #include <xaudio2.h>
 #include <xapofx.h>
 #include <x3daudio.h>
+#include "Music.h"
 struct Feedback {
     IXAudio2* device=nullptr;IXAudio2MasteringVoice* output=nullptr;
     IXAudio2SourceVoice* voice[40]{};
-    XAUDIO2_BUFFER bank[clipCount]{};
-    IXAudio2SourceVoice* beds[clipCount-hallLoop]{};
+    XAUDIO2_BUFFER bank[musicLoop]{};
+    IXAudio2SourceVoice* beds[musicLoop-hallLoop]{};
+    IXAudio2SourceVoice* musicVoice=nullptr;
+    MusicDecoder music;
+    static constexpr int musicFrames=4096, musicSlots=4;
+    int16_t streamed[musicSlots][musicFrames*2]{};
+    unsigned nextMusicSlot=0;
+    bool musicRunning=false;
     SoundStage mixBus;
     X3DAUDIO_HANDLE spatial{};
     DWORD channels=0;int cursor=0;
     float left=0;
     bool vibrating=false;
     void init(){
-        for(int k=0;k<clipCount;k++){
+        for(int k=0;k<musicLoop;k++){
             Resource data(201+k);
             // All embedded files use the canonical 44 byte PCM header.
             DWORD bytes=0,hz=0;
@@ -38,11 +45,39 @@ struct Feedback {
             XAUDIO2_EFFECT_CHAIN chain{1,&item};output->SetEffectChain(&chain);
         }
         WAVEFORMATEX stereo={WAVE_FORMAT_PCM,2,rate,rate*4,4,16,0};
-        for(int i=0;i<clipCount-hallLoop;i++)if(SUCCEEDED(device->CreateSourceVoice(&beds[i],&stereo))){
+        for(int i=0;i<musicLoop-hallLoop;i++)if(SUCCEEDED(device->CreateSourceVoice(&beds[i],&stereo))){
             beds[i]->SetVolume(0);beds[i]->SubmitSourceBuffer(&bank[hallLoop+i]);beds[i]->Start();
+        }
+        Resource song(201+musicLoop);
+        DWORD songRate=music.open(song.ptr,static_cast<int>(song.size));
+        if(songRate){
+            WAVEFORMATEX format={WAVE_FORMAT_PCM,2,songRate,songRate*4,4,16,0};
+            device->CreateSourceVoice(&musicVoice,&format);
         }
         WAVEFORMATEX fmt={WAVE_FORMAT_PCM,1,rate,rate*2,2,16,0};
         for(auto& v:voice)device->CreateSourceVoice(&v,&fmt);
+    }
+    void musicTick(bool enabled,float gain){
+        if(!musicVoice)return;
+        if(!enabled){
+            if(musicRunning)musicVoice->Stop();
+            musicRunning=false;
+            return;
+        }
+        XAUDIO2_VOICE_STATE state{};
+        musicVoice->GetState(&state,XAUDIO2_VOICE_NOSAMPLESPLAYED);
+        for(unsigned queued=state.BuffersQueued;queued<musicSlots;++queued){
+            auto* block=streamed[nextMusicSlot];
+            int frames=music.read(block,musicFrames);
+            if(frames!=musicFrames)break;
+            XAUDIO2_BUFFER buffer{};
+            buffer.pAudioData=reinterpret_cast<const BYTE*>(block);
+            buffer.AudioBytes=sizeof(streamed[0]);
+            if(FAILED(musicVoice->SubmitSourceBuffer(&buffer)))break;
+            nextMusicSlot=(nextMusicSlot+1)%musicSlots;
+        }
+        musicVoice->SetVolume(gain);
+        if(!musicRunning)musicRunning=SUCCEEDED(musicVoice->Start());
     }
     void pulse(float strength){
         XINPUT_VIBRATION force{WORD(54000*strength),WORD(32000*strength)};
@@ -67,11 +102,13 @@ struct Feedback {
         if(output)output->SetVolume(g.sounds&&g.phase!=Phase::Paused?.93f:0);
         if(beds[0])beds[0]->SetVolume(mixBus.hall);
         if(beds[1]){beds[1]->SetVolume(mixBus.air);beds[1]->SetFrequencyRatio(mixBus.rateAir);}
-        if(beds[2])beds[2]->SetVolume(mixBus.song);
+        bool musicEnabled=g.sounds&&g.music&&g.phase!=Phase::Paused&&mixBus.song>.0001f;
+        musicTick(musicEnabled,mixBus.song);
         for(int i=0;i<mixBus.count;i++)play(mixBus.shots[i],g,vr,cam,top);
     }
     ~Feedback(){
         if(vibrating)pulse(0);
+        if(musicVoice)musicVoice->DestroyVoice();
         for(auto* v:beds)if(v)v->DestroyVoice();
         for(auto* v:voice)if(v)v->DestroyVoice();
         if(output)output->DestroyVoice();
