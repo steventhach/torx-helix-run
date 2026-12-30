@@ -236,6 +236,10 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE,PWSTR args,int){
             MSG msg{};
             while(PeekMessage(&msg,nullptr,0,0,PM_REMOVE)){TranslateMessage(&msg);DispatchMessage(&msg);}
             if(quit)break;
+            if(!stereo&&focused&&syncOn&&r.frameReady){
+                DWORD ready=MsgWaitForMultipleObjectsEx(1,&r.frameReady,100,QS_ALLINPUT,MWMO_INPUTAVAILABLE);
+                if(ready==WAIT_OBJECT_0+1||ready==WAIT_TIMEOUT)continue;
+            }
             auto now=Clock::now();double dt=(std::min)(.099,std::chrono::duration<double>(now-prev).count());prev=now;
             audio.advance(float(dt));
             if(stereo)xr.poll(game);

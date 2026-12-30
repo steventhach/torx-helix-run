@@ -96,7 +96,7 @@ int main(){
             int zaps=0,hits=0;
             for(int k=0;k<bus.count;k++){
                 int c=bus.shots[k].clip;
-                zaps+=c==zap;hits+=c==int(Signal::Hit)||c==hitAlt;
+                zaps+=isShockClip(c);hits+=c==int(Signal::Hit)||c==hitAlt;
             }
             assert(zaps==(n==3)&&hits==(n!=3));
             assert(match.run[0].electricHit==(n==3));
@@ -130,7 +130,7 @@ int main(){
     }
     audio.frame(sprint,.02f,0);int crashes=0;
     for(int k=0;k<audio.count;k++)if(audio.shots[k].clip==int(Signal::Out)){
-        ++crashes;assert(audio.shots[k].gain>.5f);
+        ++crashes;assert(audio.shots[k].gain>.75f);
     }
     assert(crashes==1);
     puts("PASS  Stumble, extended arcs, acceleration FX, VR isolation, music toggle and KO crash");
@@ -155,7 +155,7 @@ int main(){
         if(f==212)g.action(Move::Jump);
         g.step(1./60);stage.frame(g,1.f/60,g.zoomSpeed());g.numCues=0;
         for(int j=0;j<stage.count;j++){
-            int k=stage.shots[j].clip;assert(k>=0&&k<hallLoop);
+            int k=stage.shots[j].clip;assert((k>=0&&k<hallLoop)||isArcClip(k)||isShockClip(k));
             if(k>=boots&&k<landing){assert(g.run[0].air(g.now)<.02);steps++;}
             if(k==landing||k==landing+1)landed++;
         }

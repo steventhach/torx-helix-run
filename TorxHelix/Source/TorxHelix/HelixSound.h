@@ -4,14 +4,16 @@ namespace helix {
 constexpr int rate=48000;
 // Clips 0–11 correspond to the original gameplay signals. Keep SourceArt, RC and the UE importer aligned.
 constexpr int boots=12, landing=20, leapAlt=22, slideAlt=23, hitAlt=24, rush=25,
-              lensIn=27, lensOut=28, zap=29, hallLoop=30, airLoop=31, musicLoop=32, clipCount=33;
+              lensIn=27, lensOut=28, zap=29, hallLoop=30, airLoop=31, musicLoop=32, arcAlt=33, shockAlt=35, clipCount=37;
+inline bool isArcClip(int clip){return clip==int(Signal::Arc)||(clip>=arcAlt&&clip<shockAlt);}
+inline bool isShockClip(int clip){return clip==zap||(clip>=shockAlt&&clip<clipCount);}
 struct Shot {
     int clip=0, runner=0;
     float gain=0, pitch=1;
     bool centered=false;
 };
 inline V origin(Shot s,const Game& g,bool vr=false){
-    bool ahead=s.clip==int(Signal::Vent)||s.clip==int(Signal::Arc);
+    bool ahead=s.clip==int(Signal::Vent)||isArcClip(s.clip);
     float at=g.originShift(vr)-g.run[s.runner].setback(g.now);
     if(ahead)at+=float((std::max)(.1,g.target().mark+g.run[0].setback(g.now)-g.distance));
     return deck(at,lane[s.runner],s.clip>=boots&&s.clip<leapAlt?.09f:ahead&&g.target().needs==Move::Jump?.28f:1.19f);
@@ -30,6 +32,12 @@ struct SoundStage {
     unsigned int noise=498657;
     float hall=0, air=0, song=0, ko=0, rateAir=1, safety=0, dip=0;
     bool racing=false;
+    int previousArc=-1,previousShock=-1;
+    int variation(int& last){
+        int offset=1+int(Game::roll(noise)*2.f);
+        last=(last+offset)%3;
+        return last;
+    }
     float humanize(float size){return 1+(Game::roll(noise)*2-1)*size;}
     void emit(int clip,int who,float gain,float pitch=1,bool center=false){
         if(count<48)shots[count++]={clip,who,gain,pitch,center};
@@ -40,7 +48,7 @@ struct SoundStage {
         bool reset=g.serial!=serial;
         if(reset||g.phase==Phase::Hangar){
             serial=g.serial;dip=safety=ko=0;
-            if(reset)lensDirection=0;
+            if(reset){lensDirection=0;previousArc=previousShock=-1;}
             gait={};
         }
         const float speed=sat((g.speed()-6.2f)/10.6f);
@@ -64,20 +72,27 @@ struct SoundStage {
                 case Signal::Start:emit(id,0,.26f,1,true);break;
                 case Signal::WarnLow:case Signal::WarnHigh:emit(id,0,.245f,1,true);break;
                 case Signal::Vent:emit(id,0,.26f,1,true);break;
-                case Signal::Arc:emit(id,0,.13f,humanize(.037f));break;
+                case Signal::Arc:{
+                    int cue=variation(previousArc);
+                    emit(cue==0?id:arcAlt+cue-1,0,.18f,humanize(.046f));
+                    break;
+                }
                 case Signal::Clear:
                     emit(id,0,.13f,humanize(.062f));break;
                 case Signal::Leap:case Signal::Slide:
                     emit(alt?(e.what==Signal::Leap?leapAlt:slideAlt):id,0,e.what==Signal::Leap?.15f:.18f,humanize(.047f));break;
-                case Signal::Shock:
+                case Signal::Shock:{
                     if(!who)dip=1;
-                    emit(zap,who,!g.run[who].alive()?.09f:who?.105f*(1-.55f*safety):.43f,humanize(.042f));break;
+                    int cue=variation(previousShock);
+                    emit(cue==0?zap:shockAlt+cue-1,who,!g.run[who].alive()?.073f:who?.13f*(1-.55f*safety):.36f,humanize(.054f));
+                    break;
+                }
                 case Signal::Hit:
                     if(!who)dip=1;
                     if(g.run[who].alive())emit(alt?hitAlt:id,who,who?.06f*(1-.57f*safety):.35f,humanize(.076f));break;
                 case Signal::Out:
                     ko=1;
-                    emit(id,who,(who?.24f:.54f)/std::sqrt(float(outs)),humanize(.044f),!who);
+                    emit(id,who,(who?(g.phase==Phase::Finish?.62f:.34f):.79f)/std::sqrt(float(outs)),humanize(.044f),!who);
                     break;
                 case Signal::End:if(!outs)emit(id,0,.18f,1,true);break;
             }
@@ -113,7 +128,7 @@ struct SoundStage {
         float slew=1-std::exp(-dt*(muted?45.f:live?14.f:6.f));
         hall=mix(hall,muted?0.f:(live?.085f:.056f)*space,slew);
         air=mix(air,muted||!live?0.f:(.027f+.053f*speed)*space,slew);
-        const float musicLevel=(.76f+.045f*speed)*(1-.092f*safety)*(1-.11f*dip)*(1-.17f*ko);
+        const float musicLevel=(.76f+.045f*speed)*(1-.092f*safety)*(1-.11f*dip)*(1-.28f*ko);
         song=mix(song,muted||!live||!g.music?0.f:musicLevel,1-std::exp(-dt*(muted||ko>.7f?36.f:8.f)));
         rateAir=.81f+.43f*speed;
     }

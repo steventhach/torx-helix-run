@@ -15,7 +15,7 @@ F2 returns to play. Settings reset on exit.
 Jump on the two taps. Duck on the low buzz. Electric bars follow
 the same arrows and timing as the other bars. A shock means one miss.
 A normal hit makes the runner stumble. The third bar gives a shock
-that lingers after the bar passes. The seventh miss triggers a KO crash.
+that lingers after the bar passes. The seventh miss triggers the supplied KO sound.
 F11 toggles fullscreen. Normal startup uses 1920 x 1080.
 
 In the menu, use left and right to choose a runner, up and down to change

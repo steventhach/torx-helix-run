@@ -28,15 +28,18 @@ float visibility(float3 world,float3 n){
     uv.xy=uv.xy*float2(.5,-.5)+.5;
     float bias=(.00013+.00049*(1-abs(dot(n,normalize(float3(4,3,9))))))*saturate(.17/max(.001,length(sun[0].xyz)));
     float shade=0;
-    [unroll]for(int i=-1;i<=1;i++)[unroll]for(int j=-1;j<=1;j++)
-        shade+=sunDepth.SampleCmpLevelZero(compareLight,uv.xy+float2(i,j)*.00068,uv.z-bias);
-    return shade/9;
+    [unroll]for(int i=-1;i<=1;i+=2)[unroll]for(int j=-1;j<=1;j+=2)
+        shade+=sunDepth.SampleCmpLevelZero(compareLight,uv.xy+float2(i,j)*.00053,uv.z-bias);
+    return shade*.25;
 }
 struct InVert {float3 p:POSITION;float3 n:NORMAL;float3 col:COLOR;};
 struct Pixel {float4 sv:SV_Position;float3 w:TEXCOORD0;float3 n:NORMAL;float3 rgb:COLOR;};
 Pixel geometry(InVert v){
     Pixel p;float3 xyz=v.p;
-    if(eye.w>.5)xyz=reflect(v.p,normalize(float3(0,-.12,1)));
+    if(eye.w>.5){
+        float deckHeight=atan2(v.p.y,10.25+v.p.x)*1.23;
+        xyz.z=2*deckHeight-v.p.z;
+    }
     p.sv=mul(float4(xyz.xzy,1),vp);p.n=v.n;p.w=v.p;p.rgb=v.col;return p;
 }
 float3 lit(float3 n,float3 v,float3 l,float3 color,float3 base,float gloss){
@@ -86,20 +89,22 @@ float4 surface(Pixel p):SV_Target{
     float3 q=eye.xyz-p.w; float d=length(q);float3 v=q/max(.0001,d);
     float3 base=p.rgb;
     float3 pos=p.w;
-    if(eye.w>.5 && (pos.z<pos.y*.12+.041 || (base.z<0&&base.z>-1.5)))discard;
+    // The deck uses the helix height below. Skip floor geometry in the reflection pass.
+    if(eye.w>.5&&base.z<0&&base.z>-1.5)discard;
     float2 radial=pos.xy+float2(10.25,0);
     float r=length(radial)-10.25;
     float angle=atan2(radial.y,radial.x);
     float s=angle*10.25;
     float x=abs(s-bar.x);
+    [branch]if(base.z< -2.5&&base.z> -3.5){
+        float3 backdrop=vault.Sample(wrap,float2(.32+angle*.477465,.55-pos.z*.025)).rgb;
+        return float4(backdrop*backdrop*.96+float3(.004,.009,.012),1);
+    }
+    if(eye.w>.5&&pos.z<s*.12+.018)discard;
     float2 uv=float2(r*.366,(s+status.x)*.328);
     float2 noiseUV=pos.xy*float2(.7,.57)+pos.z*.47;
-    float grain=tex.Sample(wrap,uv).r;
     float detail=tex.Sample(wrap,noiseUV*2.43).r;
-    float3 rackTex=rack.Sample(wrap,float2(angle*6.366198,-pos.z*.479)).rgb;
-    float3 farTex=vault.Sample(wrap,float2(.32+angle*.477465,.55-pos.z*.025)).rgb;
-    if(base.z< -2.5&&base.z> -3.5)return float4(farTex*farTex*.96+float3(.004,.009,.012),1);
-    float shadow=visibility(pos,n);
+    float shadow=eye.w>.5?1:visibility(pos,n);
     float3 bounce=0;
     float gloss=.36;
     float ambient=1;
@@ -144,8 +149,8 @@ float4 surface(Pixel p):SV_Target{
         // Filter the deck at grazing angles, where fine scratches span less than a pixel.
         float surfaceGrain=tex.SampleBias(wrap,uv,.82).r;
         float abrasion=tex.SampleBias(wrap,uv*float2(.812,2.1),1.25).r;
-        float wet=clamp(.39+2.7*(surfaceGrain-.247)+1.45*(abrasion-.247),.12,.83);
-        base=float3(.029,.035,.038)*clamp(.76+3.25*(surfaceGrain-.247),.40,1.32);
+        float wet=clamp(.40+2.5*(surfaceGrain-.247)+1.40*(abrasion-.247),.12,.81);
+        base=float3(.033,.038,.041)*clamp(.77+3.12*(surfaceGrain-.247),.40,1.31);
         float contact=.50+.5*shadow;
         float2 screenUV=p.sv.xy*bar.zw;
         // Ripples follow the deck instead of changing randomly from pixel to pixel.
@@ -153,9 +158,14 @@ float4 surface(Pixel p):SV_Target{
         float ripple=.0015*sin(flow*6.2831853+r*1.81)+.0008*sin(r*4.1-flow*12.566371);
         float2 reflUV=screenUV+float2(ripple*.57,ripple);
         float3 mirror=reflection.SampleLevel(edgeClamp,reflUV,lerp(1.45,.35,wet)).rgb;
-        float fresnel=pow(1-saturate(dot(n,v)),3);
-        if(status.w<.5)bounce=mirror*wet*(.59+fresnel*.56)*saturate(1.55-abs(s)*.082);
-        else bounce=farTex*farTex*wet*.31;
+        // Approximate water's dielectric response at the viewing angle.
+        float grazing=1-saturate(dot(n,v));
+        float fresnel=.035+.965*grazing*grazing*grazing;
+        if(status.w<.5)bounce=mirror*wet*(.50+fresnel*.68)*saturate(1.55-abs(s)*.082);
+        else {
+            float3 backdrop=vault.Sample(wrap,float2(.32+angle*.477465,.55-pos.z*.025)).rgb;
+            bounce=backdrop*backdrop*wet*.31;
+        }
         float led=exp(-abs(abs(r)-3.115)*6.9)*(.25+wet);
         float phase=frac(s/8-rayInfo.w*1.25+(r>0?.38:0));
         float rail=smoothstep(.06,.21,phase)*(1-smoothstep(.38,.51,phase));
@@ -176,8 +186,9 @@ float4 surface(Pixel p):SV_Target{
         }
         base*=contact;bounce*=contact;gloss=.35*wet;
     }else if(panel){
+        float3 rackTex=rack.Sample(wrap,float2(angle*6.366198,-pos.z*.479)).rgb;
         base=rackTex*rackTex*.47;
-        emission=pow(rackTex,4)*2.57;
+        emission=base*base*11.63;
         gloss=.18;
     }else if(base.z< -3.5){
         float3 coolant=base.z< -4.5?float3(.44,.79,.87):float3(1.71,.486,.024);
@@ -185,13 +196,20 @@ float4 surface(Pixel p):SV_Target{
         fluid+=.28*pow(saturate(dot(n,normalize(float3(.28,-.64,-.4)))),6);
         float spark=pow(saturate(5.6*(detail-.139)),7);
         emission=coolant*(1.24*fluid+1.1*spark)+pow(saturate(n.z),9)*float3(.91,.95,.97);
-        float wave=pow(saturate(.5+.5*sin(r*7.7-status.z*19+grain*3)),4);
+        float wave=pow(saturate(.5+.5*sin(r*7.7-status.z*19+detail*3)),4);
         emission+=base.y*float3(.19,.87,3.12)*(.26+wave+.38*(1-abs(dot(n,v))));
         base=coolant*.21;gloss=.82;
     }else {
         if(base.g>base.r*1.36&&base.g>.44)emission=base*(base.b>2?.87:.42);
         base*=clamp(.96+3*(detail-.25),.64,1.36);
         if(r< -3.29||r>3.5)ambient=.57;
+    }
+    // Wet reflections retain the per-material albedo and emission, including individual
+    // sparks, but their roughness blurs fine direct lighting and atmospheric detail.
+    [branch]if(eye.w>.5){
+        float facing=.20+.55*saturate(dot(n,normalize(float3(.42,.25,.87))));
+        float haze=saturate(d*.019);
+        return float4(lerp(base*facing+emission,float3(.042,.073,.084),haze*.48),1);
     }
     if(p.rgb.z>=0&&mx<.048&&abs(r)<3.8){
         gloss=.067;
@@ -227,7 +245,10 @@ float4 surface(Pixel p):SV_Target{
             float4 arc=shockLights[lane];
             float3 offset=pos-arc.xyz;
             float glow=saturate(1-dot(offset,offset)*.58);
-            emission+=arc.w*glow*glow*float3(.009,.084,.246)*(.42+rim*1.45);
+            float occlusion=floorPanel?lerp(.38,1,keyShadow):(.58+.42*shadow);
+            float spill=arc.w*glow*glow*occlusion;
+            emission+=spill*float3(.009,.071,.213)*(.42+rim*1.45);
+            if(floorPanel)bounce+=spill*float3(.013,.04,.089)*(.27+gloss);
         }
         if(floorPanel)bounce*=lerp(.59,1,keyShadow);
         else if(!panel){
@@ -257,14 +278,14 @@ float4 surface(Pixel p):SV_Target{
         shaft+=saturate((d-t)*.52)*pow(saturate(chord),11)*.028;
     }
     float mist=0;
-    if(status.w<.5){
-        [unroll]for(int k=0;k<5;k++){
-            float t=5+k*2.23;
+    [branch]if(status.w<.5&&d>5){
+        [unroll]for(int k=0;k<3;k++){
+            float t=5+k*3.66;
             float3 xy=eye.xyz-v*t;
             float3 f=xy*float3(1.7,1.1,2.74)+status.z*float3(.14,-.23,.081);
             float swirl=sin(f.x+sin(f.y+f.z))+cos(f.z+.5*f.x-sin(f.y*1.8));
             float layer=saturate(1.22-abs(xy.z-1.03-.35*sin(f.x*.7))*1.36);
-            mist+=layer*saturate((d-t)*.82)*saturate(.33+.26*swirl)*.019;
+            mist+=layer*saturate((d-t)*.82)*saturate(.33+.26*swirl)*.032;
         }
     }
     float plume=saturate(1-abs(pos.z-1.2)*.33)*saturate((d-9)*.21)*(.5+.5*sin(.8*pos.x+.34*status.z));

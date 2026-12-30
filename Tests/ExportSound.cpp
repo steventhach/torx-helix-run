@@ -16,7 +16,7 @@ int main(){
         game.numCues=0;
         for(int j=0;j<bus.count;j++){
             auto s=bus.shots[j];
-            assert(s.clip>=0&&s.clip<hallLoop&&s.gain>0&&s.pitch>.5f);
+            assert(((s.clip>=0&&s.clip<hallLoop)||isArcClip(s.clip)||isShockClip(s.clip))&&s.gain>0&&s.pitch>.5f);
             printf("%d SFX_%02d.wav %.4f %.4f %d\n",f,s.clip,s.gain,s.pitch,s.runner);
         }
     }

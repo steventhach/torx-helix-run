@@ -9,7 +9,7 @@
 struct Feedback {
     IXAudio2* device=nullptr;IXAudio2MasteringVoice* output=nullptr;
     IXAudio2SourceVoice* voice[40]{};
-    XAUDIO2_BUFFER bank[musicLoop]{};
+    XAUDIO2_BUFFER bank[clipCount]{};
     IXAudio2SourceVoice* beds[musicLoop-hallLoop]{};
     IXAudio2SourceVoice* musicVoice=nullptr;
     MusicDecoder music;
@@ -23,16 +23,18 @@ struct Feedback {
     float left=0;
     bool vibrating=false;
     void init(){
-        for(int k=0;k<musicLoop;k++){
+        for(int k=0;k<clipCount;k++){
+            if(k==musicLoop)continue;
             Resource data(201+k);
             // All embedded files use the canonical 44 byte PCM header.
             DWORD bytes=0,hz=0;
             if(data.size<44)throw std::runtime_error("Short audio resource");
             memcpy(&bytes,data.ptr+40,4);memcpy(&hz,data.ptr+24,4);
-            if(memcmp(data.ptr+36,"data",4)||bytes!=data.size-44||hz!=rate||data.ptr[22]!=(k<hallLoop?1:2)||data.ptr[34]!=16)
+            bool bed=k>=hallLoop&&k<musicLoop;
+            if(memcmp(data.ptr+36,"data",4)||bytes!=data.size-44||hz!=rate||data.ptr[22]!=(bed?2:1)||data.ptr[34]!=16)
                 throw std::runtime_error("Invalid game audio format");
             auto& buf=bank[k];buf.AudioBytes=bytes;buf.pAudioData=data.ptr+44;
-            if(k>=hallLoop)buf.LoopCount=XAUDIO2_LOOP_INFINITE;else buf.Flags=XAUDIO2_END_OF_STREAM;
+            if(bed)buf.LoopCount=XAUDIO2_LOOP_INFINITE;else buf.Flags=XAUDIO2_END_OF_STREAM;
         }
         if(FAILED(XAudio2Create(&device)))return;
         if(FAILED(device->CreateMasteringVoice(&output)))return;

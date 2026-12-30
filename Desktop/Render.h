@@ -5,6 +5,7 @@
 #include <windowsx.h>
 #include <wrl/client.h>
 #include <d3d11.h>
+#include <dxgi1_3.h>
 #include <d3dcompiler.h>
 #include <DirectXMath.h>
 #include <d2d1.h>
@@ -93,6 +94,8 @@ struct Renderer {
     ComPtr<ID3D11DepthStencilView> depth;
     ComPtr<ID3D11Texture2D> output;
     ComPtr<IDXGISwapChain> chain;
+    HANDLE frameReady=nullptr;
+    ~Renderer(){if(frameReady)CloseHandle(frameReady);}
     ComPtr<IWICImagingFactory> wic;
     UINT w=0,h=0,renderW=0,renderH=0;
     GpuMesh hall,actors;Geo moving;
@@ -144,10 +147,28 @@ struct Renderer {
         if(window){
             ComPtr<IDXGIDevice> dxgi;check(dev.As(&dxgi));
             ComPtr<IDXGIAdapter> a;check(dxgi->GetAdapter(&a));ComPtr<IDXGIFactory> f;check(a->GetParent(IID_PPV_ARGS(&f)));
-            DXGI_SWAP_CHAIN_DESC desc{};desc.BufferCount=2;desc.BufferDesc.Width=w;desc.BufferDesc.Height=h;
-            desc.BufferDesc.Format=DXGI_FORMAT_B8G8R8A8_UNORM;desc.SampleDesc.Count=1;desc.BufferUsage=DXGI_USAGE_RENDER_TARGET_OUTPUT;
-            desc.OutputWindow=window;desc.Windowed=TRUE;desc.SwapEffect=DXGI_SWAP_EFFECT_FLIP_DISCARD;
-            check(f->CreateSwapChain(dev.Get(),&desc,&chain));f->MakeWindowAssociation(window,DXGI_MWA_NO_ALT_ENTER);
+            ComPtr<IDXGIFactory2> factory2;
+            if(!vr&&SUCCEEDED(f.As(&factory2))){
+                DXGI_SWAP_CHAIN_DESC1 paced{};
+                paced.Width=w;paced.Height=h;paced.Format=DXGI_FORMAT_B8G8R8A8_UNORM;
+                paced.SampleDesc.Count=1;paced.BufferCount=3;paced.BufferUsage=DXGI_USAGE_RENDER_TARGET_OUTPUT;
+                paced.SwapEffect=DXGI_SWAP_EFFECT_FLIP_DISCARD;
+                paced.Flags=DXGI_SWAP_CHAIN_FLAG_FRAME_LATENCY_WAITABLE_OBJECT;
+                ComPtr<IDXGISwapChain1> swap;
+                if(SUCCEEDED(factory2->CreateSwapChainForHwnd(dev.Get(),window,&paced,nullptr,nullptr,&swap))){
+                    check(swap.As(&chain));
+                    ComPtr<IDXGISwapChain2> pacing;
+                    if(SUCCEEDED(swap.As(&pacing))&&SUCCEEDED(pacing->SetMaximumFrameLatency(2)))
+                        frameReady=pacing->GetFrameLatencyWaitableObject();
+                }
+            }
+            if(!chain){
+                DXGI_SWAP_CHAIN_DESC desc{};desc.BufferCount=2;desc.BufferDesc.Width=w;desc.BufferDesc.Height=h;
+                desc.BufferDesc.Format=DXGI_FORMAT_B8G8R8A8_UNORM;desc.SampleDesc.Count=1;desc.BufferUsage=DXGI_USAGE_RENDER_TARGET_OUTPUT;
+                desc.OutputWindow=window;desc.Windowed=TRUE;desc.SwapEffect=DXGI_SWAP_EFFECT_FLIP_DISCARD;
+                check(f->CreateSwapChain(dev.Get(),&desc,&chain));
+            }
+            f->MakeWindowAssociation(window,DXGI_MWA_NO_ALT_ENTER);
             check(chain->GetBuffer(0,IID_PPV_ARGS(&output)));
         }else{
             D3D11_TEXTURE2D_DESC d{};d.Width=w;d.Height=h;d.MipLevels=1;d.ArraySize=1;d.Format=DXGI_FORMAT_B8G8R8A8_UNORM;d.SampleDesc.Count=1;d.BindFlags=D3D11_BIND_RENDER_TARGET|D3D11_BIND_SHADER_RESOURCE;
@@ -205,7 +226,7 @@ struct Renderer {
         ComPtr<ID3D11Texture2D> tmp;check(dev->CreateTexture2D(&d,nullptr,&tmp));
         check(dev->CreateRenderTargetView(tmp.Get(),nullptr,scene.ReleaseAndGetAddressOf()));
         check(dev->CreateShaderResourceView(tmp.Get(),nullptr,hdr.ReleaseAndGetAddressOf()));
-        d.Width=width/2;d.Height=height/2;
+        d.Width=width*2/5;d.Height=height*2/5;
         check(dev->CreateTexture2D(&d,nullptr,tmp.ReleaseAndGetAddressOf()));
         check(dev->CreateRenderTargetView(tmp.Get(),nullptr,reflected.ReleaseAndGetAddressOf()));
         check(dev->CreateShaderResourceView(tmp.Get(),nullptr,reflection.ReleaseAndGetAddressOf()));
@@ -288,18 +309,18 @@ struct Renderer {
             XMStoreFloat4x4(&b.vp,matrix);ctx->UpdateSubresource(frame.Get(),0,nullptr,&b,0,0);
         }
         if(!vr&&mirrors){
-            D3D11_VIEWPORT halfPort={0,0,float(width/2),float(height/2),0,1};
+            D3D11_VIEWPORT halfPort={0,0,float(width*2/5),float(height*2/5),0,1};
             ctx->RSSetViewports(1,&halfPort);
             ctx->ClearRenderTargetView(reflected.Get(),bg);ctx->ClearDepthStencilView(rdsv.Get(),D3D11_CLEAR_DEPTH,1,0);
             ctx->OMSetRenderTargets(1,reflected.GetAddressOf(),rdsv.Get());
             b.eye.w=1;ctx->UpdateSubresource(frame.Get(),0,nullptr,&b,0,0);
-            hall.draw(ctx.Get());actors.draw(ctx.Get());
+            actors.draw(ctx.Get());hall.draw(ctx.Get());
             b.eye.w=0;ctx->UpdateSubresource(frame.Get(),0,nullptr,&b,0,0);
             ctx->RSSetViewports(1,&port);ctx->OMSetRenderTargets(1,scene.GetAddressOf(),depth.Get());
             ctx->GenerateMips(reflection.Get());
             ctx->PSSetShaderResources(3,1,reflection.GetAddressOf());
         }
-        hall.draw(ctx.Get());actors.draw(ctx.Get());
+        actors.draw(ctx.Get());hall.draw(ctx.Get());
         ctx->OMSetRenderTargets(1,&destination,nullptr);
         if(!vr){
             if(bloom&&renderScale>=.99f)ctx->GenerateMips(hdr.Get());

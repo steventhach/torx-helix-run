@@ -91,11 +91,12 @@ void AHelixPilot::BeginPlay(){
     A.bAttenuate=true;A.bSpatialize=true;A.AttenuationShapeExtents=FVector(Headset?280:750,0,0);A.FalloffDistance=2100.f;
     for(int Index=0;Index<helix::clipCount;Index++){
         FString Path=Index==helix::musicLoop?TEXT("/Game/Helix/Race_Music.Race_Music"):
-            FString::Printf(TEXT("/Game/Helix/Drive_%02d.Drive_%02d"),Index,Index);
+            (Index==8||Index==11||Index==29?FString::Printf(TEXT("/Game/Helix/Recorded_%02d.Recorded_%02d"),Index,Index):
+                FString::Printf(TEXT("/Game/Helix/Drive_%02d.Drive_%02d"),Index,Index));
         Sounds.Add(LoadObject<USoundBase>(nullptr,*Path));
     }
     SoundDirector=MakeShared<helix::SoundStage>();
-    for(int Index=helix::hallLoop;Index<helix::clipCount;Index++){
+    for(int Index=helix::hallLoop;Index<=helix::musicLoop;Index++){
         UAudioComponent* Bed=Sounds[Index]?UGameplayStatics::SpawnSound2D(this,Sounds[Index],.001f,1.f,0.f,nullptr,false,false):nullptr;
         Beds.Add(Bed);
     }
