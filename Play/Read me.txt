@@ -1,0 +1,68 @@
+TORX   /   HELIX RUN
+Windows x64 prototype
+
+Open HelixRun.exe for desktop play. The program contains the art, shaders and
+sounds. No installer or online services are needed. 4K.cmd starts fullscreen
+at native 3840 x 2160. 4K Performance.cmd upscales a 1920 x 1080 scene
+to 4K output with a native 4K HUD. 720p.cmd is a lighter option.
+F2 opens desktop graphics settings and displays the active graphics card.
+F3 cycles scene scale. F4 switches reflections. F5 switches bloom at 100%.
+F6 switches VSync. F7 toggles zoom effects, speed streaks and camera shake.
+F8 toggles ray-traced deck shadows on the desktop build.
+F9 toggles scene anti-aliasing. The HUD is drawn at output resolution.
+Camera easing stays on. The headset skips shake and screen streaks.
+F2 returns to play. Settings reset on exit.
+Jump on the two taps. Duck on the low buzz. Electric bars follow
+the same arrows and timing as the other bars. A shock means one miss.
+A normal hit makes the runner stumble. The third bar gives a shock
+that lingers after the bar passes. The seventh miss triggers a KO crash.
+F11 toggles fullscreen. Normal startup uses 1920 x 1080.
+
+In the menu, use left and right to choose a runner, up and down to change
+mode, then Enter or A to start. You can also click the portraits, mode bar
+and Start Run. On a gamepad use the D-pad and A.
+Press C in the desktop menu to preview the selected runner in motion.
+Left and Right switch between Seven, GV, Goose-Black, jICE and xtina.
+Press Z to toggle a close-up. Press C to return to the cover.
+
+Each hit pushes you back 1.24 metres for the remainder of the round.
+Watch your own timing bar. Rivals may reach the same rod earlier or later.
+The chase camera widens as the runners separate.
+
+Run automatically. When the timing bar passes the white tick, act before
+the rod reaches you. Aim for the middle of that last section.
+
+Amber low rod / up arrow     Jump with Space, A or the left mouse button.
+White high rod / down arrow  Duck with Down, B or the right mouse button.
+                             Hold to stay low across consecutive high rods.
+View                         V or gamepad X
+Pause and resume             P or gamepad Start
+Retry                        R or gamepad Y
+Main menu                    Escape or Back
+Quit                         Escape at the main menu
+All sound / music / rumble   M / N / H
+
+Clear a rod for one point. Six hits are survivable. Hit seven ends your run.
+Knockout stops when at most one runner remains. Practice continues with
+the final survivor. Solo gives you the course to yourself. An eliminated
+player can spectate, press R for another run or return to the menu.
+Best scores last until the program closes.
+
+QUEST 3S WITH A WINDOWS PC
+Start Quest Link or Air Link with an active OpenXR runtime and Touch
+controllers, face forward, then open Quest Link.cmd. Use Y to choose a
+runner, X to cycle modes and A to enter. A jumps and B ducks. During a
+run X pauses, Y resets the local position and B at pause returns to the
+menu. Use the headset's own recenter command for facing direction.
+The camera stays level as the course moves. Use buttons while seated.
+The PC window shows status while the headset renders stereo views.
+This experimental mode has not been tested on a headset. It requires
+the PC. There is no standalone Android installation in this folder.
+
+This build uses Direct3D 11 and shares rules, pose and environment code
+with the included Unreal Engine 5.6 project. The Windows reflections use
+a second rendering pass. Hardware ray tracing is configured only for UE5.
+4K is an output option. Frame rate varies by computer.
+
+Includes the Khronos OpenXR Loader 1.1.67, Copyright The Khronos Group Inc.,
+and JsonCpp. See the accompanying license files.
