@@ -72,17 +72,27 @@ export function buildPlant(scene,racks,mobile){
   });
   frame.add(glows);
   // Steam rises in short, staggered columns inside the service gantry.
-  const mist=[];
-  const haze=new T.SpriteMaterial({map:halo,color:0x8bd5f2,opacity:.2,transparent:true,
+  // Billboard all twelve additive plumes in one draw. Their common texture
+  // and blend mode let them share a single plane and a single clock.
+  const haze=new T.MeshBasicMaterial({map:halo,color:0x8bd5f2,opacity:.2,transparent:true,
     blending:T.AdditiveBlending,depthWrite:false,fog:false});
-  for(let i=0;i<12;i++){
-    const cloud=new T.Sprite(haze);
-    const a=i*tau/12;
-    cloud.position.set(18*Math.cos(a),0,-18*Math.sin(a));
-    cloud.scale.set(4,16,1);
-    frame.add(cloud);
-    mist.push(cloud);
+  const drift=new T.Vector2();
+  haze.onBeforeCompile=shader=>{
+    shader.uniforms.drift={value:drift};
+    shader.vertexShader='uniform vec2 drift;\n'+shader.vertexShader.replace('#include <project_vertex>',`
+      vec4 center = instanceMatrix[3];
+      center.y += drift.y * sin(drift.x + float(gl_InstanceID) * 13.);
+      vec4 mvPosition = modelViewMatrix * center;
+      mvPosition.xy += position.xy;
+      gl_Position = projectionMatrix * mvPosition;
+    `);
+  };
+  const mist=new T.InstancedMesh(new T.PlaneGeometry(4,16),haze,12);
+  for(let i=0;i<mist.count;i++){
+    const a=i*tau/mist.count;
+    mist.setMatrixAt(i,new T.Matrix4().makeTranslation(18*Math.cos(a),0,-18*Math.sin(a)));
   }
+  frame.add(mist);
 
   const count=mobile?38:70;
   const geo=new T.BufferGeometry();
@@ -109,9 +119,9 @@ export function buildPlant(scene,racks,mobile){
       next=time+(menu?.3:3.42);
     }
     frame.rotation.y=-distance/RADIUS*.42;
-    for(let i=0;i<mist.length;i++)
-      mist[i].position.y=motion?4*Math.sin(time*.29+i*13):0;
-    if(time>=next && motion){
+    drift.set(time*.29,motion?4:0);
+    const flash=time>=next && motion;
+    if(flash){
       born=time;
       next=time+(1.1+Math.random()*.95)/(1+.55*power);
       // Select a real cabinet seam just ahead of the camera.
@@ -138,6 +148,7 @@ export function buildPlant(scene,racks,mobile){
     }
     geo.setDrawRange(0,v);
     vertices.needsUpdate=colors.needsUpdate=true;
+    return flash;
   }
   return update;
 }

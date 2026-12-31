@@ -202,7 +202,7 @@ function environment(time, distance, gates, intensity, motion, menu, raceTime) {
   walls[0].rotation.y=racks.rotation.y;
   walls[1].rotation.y=racks.rotation.y*.42;
   floor.update(time,distance,gates,intensity,motion,raceTime);
-  plant(time,distance,intensity,motion,menu);
+  const flash=plant(time,distance,intensity,motion,menu);
   const lampTick=Math.floor(time*12);
   if(lampTick!==lastLampTick){
     lastLampTick=lampTick;
@@ -230,6 +230,7 @@ function environment(time, distance, gates, intensity, motion, menu, raceTime) {
     laneMarks.setMatrixAt(id,temp.matrix);
   }
   laneMarks.instanceMatrix.needsUpdate=true;
+  return flash;
 }
 
   return {environment, deckAt};

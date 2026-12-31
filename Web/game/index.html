@@ -17,9 +17,16 @@
 <main id="game">
   <canvas id="world" aria-label="Helix Run track"></canvas>
   <section id="menu" aria-label="Run setup">
+    <button id="openMix" aria-label="Audio settings" title="Audio settings">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 9h4l5-4v14l-5-4H3Z"/>
+        <path class="wave" d="M15.5 8a6 6 0 0 1 0 8M18.5 5a10 10 0 0 1 0 14"/>
+        <path class="cross" d="m16 10 5 5m0-5-5 5"/>
+      </svg>
+    </button>
     <div class="panel">
       <div class="brand">
-        <div class="eyebrow"><i></i> HELIX DIVISION &nbsp; / &nbsp; BUILD 08</div>
+        <div class="eyebrow"><i></i> HELIX DIVISION &nbsp; / &nbsp; BUILD 09</div>
         <h1>TOR<span>X</span></h1>
         <h2>HELIX RUN</h2>
       </div>
@@ -58,9 +65,21 @@
       <div id="summitStats">1,500 m summit<strong id="finishTime"></strong></div>
       <p id="resultDetail"></p>
       <button class="primary" id="resume">Resume</button>
-      <button id="screen" hidden>Fullscreen</button><button id="retry">Restart</button><button id="back">Main menu</button>
+      <div class="options"><button id="pauseMix">Audio</button><button id="screen" hidden>Fullscreen</button></div>
+      <button id="retry">Restart</button><button id="back">Main menu</button>
     </div>
   </section>
+  <dialog id="mixer" aria-labelledby="mixTitle">
+    <form method="dialog">
+      <h2 id="mixTitle">Audio</h2>
+      <label>Master<input type="range" name="master" min="0" max="100" aria-label="Master"><output></output></label>
+      <label>Music<input type="range" name="music" min="0" max="100" aria-label="Music"><output></output></label>
+      <label>Effects<input type="range" name="effects" min="0" max="100" aria-label="Effects"><output></output></label>
+      <label>Cues<input type="range" name="cues" min="0" max="100" aria-label="Cues"><output></output></label>
+      <div class="options"><button type="button" id="mute">Mute all</button><button type="button" id="resetMix">Defaults</button></div>
+      <button class="primary" autofocus>Done</button>
+    </form>
+  </dialog>
   <div id="error" role="alert" hidden></div>
 </main>
 <script type="module" src="/main.js"></script>

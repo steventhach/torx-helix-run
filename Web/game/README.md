@@ -1,4 +1,4 @@
-# TORX Helix Run · Web Build 08
+# TORX Helix Run · Web Build 09
 
 This is the private web edition. The Windows and Unreal project in TorX Sys is separate. Run npm ci --ignore-scripts, npm test, and npm run build with Node 22.12+ or 24. Serve dist over HTTP or HTTPS. Three.js 0.188.0, Vite 7.3.8 and vendored ZzFX 1.4.1 are pinned.
 
@@ -38,4 +38,14 @@ Selection uses the neutral face images already embedded in the five GLBs. The 3D
 
 On phones, check whether the sparks and arcs stay legible at top speed, including while several runners are still on screen. Check animation after repeated restarts. Reduced motion freezes the arc pattern, removes server sparks and holds ambient light effects steady.
 
-Multiplayer, XR, and music remain outside this build.
+## Build 09 audio
+
+Open the speaker on the start menu to preview the soundtrack and change Master, Music, Effects and Cues. During a run, Pause → Audio keeps the game silent while adjusting the levels. M toggles mute. The browser saves the settings locally when storage is available. Returning to the menu stops the mix. Restart continues the song so short attempts do not repeat the intro.
+
+The Windows recordings supply all music and effects. Run `node native/audio.mjs` with TORX_ART set to the native SourceArt folder and FFMPEG pointing to the FFmpeg executable to rebuild the audio assets. The script packs 34 mono clips into two padded PCM banks, copies two seamless stereo loops, and converts SFX_32.ogg to a streaming MP3. ZzFX remains vendored but is no longer loaded. The game can start without waiting for downloads. On slow connections the first sounds may arrive late.
+
+The mixer lowers the music for warnings and hits. Rival impacts follow relative position, server arcs follow the visible spark bursts, and boot timing follows the animation clock. Warning cues bypass the short room reflections. The final 250 m raise the air and music levels. The output curve rounds loud peaks above 0.75 amplitude. The arena now draws the vapor plumes in one batch.
+
+For phone QA, try a fresh load, a charged rod, a Double Rift and a sprint finish. Check the cues with the phone speaker and headphones, then pause, switch apps and resume. Verify that restarting does not double the music.
+
+Multiplayer and XR remain outside this build.

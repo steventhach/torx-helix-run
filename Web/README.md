@@ -1,6 +1,6 @@
 # TORX Helix Run for the web
 
-[Build 08](game/README.md) contains the Phase 6 arena, lighting, runner models, animation updates, and tests. Run the game from this branch with Node 24.
+[Build 09](game/README.md) adds the Windows soundtrack, spatial effects, adjustable audio mix and batched arena vapor to the Phase 6 visuals. Run the game from this branch with Node 24.
 
 ```sh
 cd Web/game

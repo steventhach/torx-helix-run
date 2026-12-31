@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {Game,lanes,names,speed,clamp,FINISH,exits,raceLens} from './core.js';
-import {ZZFX} from './vendor/zzfx/ZzFX.js';
+import {RunAudio,defaults} from './audio.js';
 import {buildArena} from './arena.js';
 import {buildGates} from './gates.js';
 import {colors,createActor} from './actors.js';
@@ -47,41 +47,12 @@ const effects = buildRaceEffects(scene,deckAt,mobile);
 const actors = new Map();
 const base = new T.Vector3();
 let ready=false, menuMode='race', pausedPhase='race', preferFull=true;
-let lastFrame=performance.now(),clock=0,cueUntil=0,soundOn=false;
+let lastFrame=performance.now(),clock=0,cueUntil=0;
 const follow=new RaceCamera();
 let photoAge=null;
 let shakeStart=-10, shakeStrength=0, nextHud=0;
 let resolutionScale=1, averageFrame=1/60, sampleSeconds=0;
-const sounds={
-  scan:[.29,0,425,.01,.09,.06,1,1,-7,3],
-  rift:[.28,0,543,.01,.08,.09,2,1,6],
-  double:[.34,0,690,.01,.16,.09,1,1,3,0,360,.08],
-  boost:[.37,.01,170,.01,.09,.14,3,1,28],
-  fall:[.45,0,390,.008,.18,.23,2,1,-13],
-  respawn:[.3,0,240,.01,.11,.1,0,1,12],
-  summit:[.4,0,620,.01,.21,.12,0,1,7],
-  ready:[.38,0,520,.01,.065,.03],start:[.5,0,880,.01,.13,.12],jump:[.35,.02,300,.01,.06,.11,1,2,15],duck:[.28,.03,180,.01,.065,.08,2,1,-4],clear:[.25,0,880,.005,.04,.09],hit:[.55,.15,80,.003,.07,.19,4],shock:[.5,.1,125,.005,.2,.13,4],out:[.4,0,100,.01,.23,.25,2],warnJump:[.25,0,650,.002,.045,.05],warnDuck:[.25,0,280,.002,.045,.05]};
-const samples=new Map();
-const pendingSounds=Object.keys(sounds).reverse();
-function cacheSound(type){
-  if(samples.has(type) || !sounds[type])return;
-  const ctx=ZZFX.audioContext;
-  const pcm=ZZFX.buildSamples(...sounds[type]);
-  const buffer=ctx.createBuffer(1,pcm.length,ZZFX.sampleRate);
-  buffer.getChannelData(0).set(pcm);
-  samples.set(type,buffer);
-}
-function sfx(type){
-  if(!soundOn || !sounds[type])return;
-  try{
-    cacheSound(type);
-    const ctx=ZZFX.audioContext, source=ctx.createBufferSource(), gain=ctx.createGain();
-    source.buffer=samples.get(type);
-    gain.gain.value=ZZFX.volume;
-    source.connect(gain).connect(ctx.destination);
-    source.start();
-  }catch{}
-}
+const audio=new RunAudio();
 function showCue(t,c,d=.5){$('cue').textContent=t;$('cue').style.color=c;cueUntil=game.now+d}
 const cues={
   warnJump:['↑ JUMP','#ffd073'],warnDuck:['↓ DUCK','#ff6688'],scan:['SHIFTING','#d09aff',.38],
@@ -92,13 +63,13 @@ const cues={
   clear:['CLEAR','#71ffd7',.24],summit:['SUMMIT','#71ffd7',.92]
 };
 function events(){
-  for(const {i,type} of game.events.splice(0)){
+  for(const {i,type} of game.events){
+    audio.event(type,i,game);
     const runner=game.runners[i];
     const mark=type==='fall'?runner.fallMark:game.position(runner);
     effects.event(type,clock,mark,game.mode==='solo'?0:lanes[i]);
     if(i!==0)continue;
     if(type==='end'){finish();continue}
-    sfx(type);
     if(cues[type])showCue(...cues[type]);
     if(['hit','shock','fall','boost'].includes(type)){
       shakeStart=clock;
@@ -106,6 +77,7 @@ function events(){
       if(type!=='boost')navigator.vibrate?.(45);
     }
   }
+  game.events.length=0;
 }
 
 function render(dt) {
@@ -120,7 +92,8 @@ function render(dt) {
   key.position.set(5,8,menu?2:4);
   rim.position.set(-5,4,menu?5:-7);
   rim.intensity=menu?2.35:2.3+.85*intensity;
-  environment(clock,view,game.gates,intensity,motion,menu,game.now);
+  const spark=environment(clock,view,game.gates,intensity,motion,menu,game.now);
+  if(spark&&game.phase==='race')audio.play('arc',.068,1.31,.59);
   if (menu) {
     // Frame the selected runner from the front, clear of the setup controls.
     camera.fov=tall?65:49;
@@ -220,11 +193,9 @@ function frame(time) {
           resolutionScale=mobileResolutionScale(resolutionScale,averageFrame);
         }
       }
-      if(game.phase==='countdown' && pendingSounds.length){
-        try{cacheSound(pendingSounds.pop())}catch{}
-      }
       game.step(dt);
       events();
+      audio.update(game);
       if(clock>=nextHud || game.phase==='finish'){
         ui();
         nextHud=clock+.05;
@@ -244,9 +215,8 @@ function hideActors() {
 }
 function start() {
   if(!ready) return;
+  audio.start();
   if(preferFull) void immersive();
-  soundOn=true;
-  ZZFX.audioContext?.resume().catch(()=>{});
   cancelSwipe();
   hideActors();
   game.mode=menuMode;
@@ -307,6 +277,7 @@ function pause() {
   if(game.phase!=='race'&&game.phase!=='countdown') return;
   cancelSwipe();
   pausedPhase=game.phase;
+  audio.pause();
   game.phase='paused';
   $('overlay').hidden=false;
   $('result').textContent='Paused';
@@ -315,6 +286,7 @@ function pause() {
 }
 function resume() {
   if(game.phase!=='paused') return;
+  audio.resume();
   if(preferFull) void immersive();
   game.phase=pausedPhase;
   lastFrame=performance.now();
@@ -337,6 +309,7 @@ $('pause').onpointerup=e=>{
 };
 $('resume').onclick=resume;
 $('back').onclick=()=>{
+  audio.stop();
   game.phase='hangar';
   previewRunner();
   $('overlay').hidden=$('hud').hidden=true;
@@ -380,7 +353,45 @@ $('screen').onclick=()=>{
 };
 updateScreenUI();
 const cancelSwipe=bindSwipes($('world'),()=>game.phase==='race',m=>game.action(m),()=>$('world').clientHeight);
+const mixer=$('mixer');
+function refreshMix(){
+  for(const input of mixer.querySelectorAll('input')){
+    input.value=audio.mix[input.name];
+    input.nextElementSibling.value=input.value+'%';
+  }
+  $('mute').textContent=audio.mix.muted?'Unmute':'Mute all';
+  $('openMix').classList.toggle('silent',audio.mix.muted||!audio.mix.master);
+}
+function toggleMute(){
+  audio.mix.muted=!audio.mix.muted;
+  audio.save();
+  refreshMix();
+}
+refreshMix();
+$('openMix').onclick=$('pauseMix').onclick=()=>{
+  mixer.showModal();
+  if(game.phase==='hangar')audio.start(true);
+};
+mixer.onclose=()=>{if(audio.preview)audio.stop()};
+$('mute').onclick=toggleMute;
+$('resetMix').onclick=()=>{
+  Object.assign(audio.mix,defaults);
+  audio.save();
+  refreshMix();
+};
+mixer.oninput=({target})=>{
+  audio.mix[target.name]=target.valueAsNumber;
+  audio.save();
+  refreshMix();
+};
+mixer.onchange=({target})=>{
+  if(!audio.preview)return;
+  if(target.name==='cues')audio.play(4,.47,1,0,true);
+  if(target.name==='effects')audio.play('land',.29);
+};
 addEventListener('keydown',e=>{
+  if(e.code==='KeyM'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey)toggleMute();
+  if(mixer.open)return;
   if(e.repeat) { if(game.phase==='race') e.preventDefault(); return; }
   if(e.code==='Escape' || e.code==='KeyP') {
     game.phase==='paused'?resume():pause();
@@ -389,7 +400,13 @@ addEventListener('keydown',e=>{
     game.action(['ArrowUp','Space','KeyW'].includes(e.code)?'jump':'duck');
   }
 });
-document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+function leaveGame(){
+  pause();
+  if(game.phase!=='paused')audio.stop();
+  if(mixer.open)mixer.close();
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)leaveGame()});
+addEventListener('pagehide',leaveGame);
 for (const type of ['fullscreenchange','webkitfullscreenchange']) {
   document.addEventListener(type,()=>{
     updateScreenUI();
@@ -415,6 +432,7 @@ async function loadRunner(i) {
 }
 async function boot() {
   await loadRunner(0);
+  audio.prepare();
   await Promise.all(names.slice(1).map((_,i)=>loadRunner(i+1)));
   ready=true;
   $('start').disabled=false;

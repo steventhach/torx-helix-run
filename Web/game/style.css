@@ -156,3 +156,17 @@ p{color:#d5e3ec;font-size:.92rem;line-height:1.4}
 .summit #result:before,.summit #result:after{content:'';display:inline-block;width:24px;height:16px;background:repeating-conic-gradient(currentColor 0 25%,transparent 25% 50%) 0 / 8px 8px;margin:0 12px;transform:skewX(-12deg)}
 @media(max-width:440px){#modeLabel.sprint:before{display:none}.summit #result{font-size:1.2rem}}
 @media(max-height:445px){.summit .dialog{gap:7px}.summit #result{font-size:1.2rem}}
+#openMix{position:absolute;right:var(--right);top:var(--top);width:46px;display:grid;place-items:center;color:var(--cyan);z-index:1}
+#openMix .cross,#openMix.silent .wave{display:none}
+#openMix.silent .cross{display:block;color:var(--amber)}
+.options{display:flex;gap:8px}
+.options button{flex:1;font-size:.84rem}
+#mixer{width:min(394px,92vw);max-height:94dvh;color:#eff9ff;padding:clamp(12px,3vh,26px);background:linear-gradient(150deg,#0e2632,#050c15 68%);border:1px solid #507886;box-shadow:0 12px 72px #000b}
+#mixer::backdrop{background:#02080fd9}
+#mixer form{display:grid;gap:clamp(4px,1.3vh,12px)}
+#mixer h2{text-align:center;letter-spacing:.18em;margin-bottom:5px}
+#mixer label{display:grid;grid-template-columns:74px 1fr 44px;align-items:center;gap:7px;letter-spacing:.08em}
+#mixer input{width:100%;margin:0;accent-color:var(--cyan);height:clamp(33px,6vh,48px);touch-action:none}
+#mixer output{text-align:right;color:var(--cyan);font-variant-numeric:tabular-nums;letter-spacing:0}
+@media(max-height:445px){.dialog{gap:6px}.dialog button{min-height:37px}}
+@media(max-width:420px){.eyebrow{font-size:.63rem;gap:7px}.eyebrow i{width:22px}}

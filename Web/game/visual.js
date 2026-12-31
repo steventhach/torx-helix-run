@@ -42,10 +42,11 @@ export function poseWeights(runner,now) {
   const duck = runner.low(now)*(1-air);
   return {run:1-jump-duck,jump,duck};
 }
+export const strideAt=(game,player,i)=>game.distance*.047+game.now*(1.26+.014*player.suit)+i*.217;
 export function pose(actor,player,i,game,idleTime){
   const idle=game.phase==='hangar',t=idle?idleTime:game.now;
   const a=actor.actions,age=t-player.moved;
-  const stride=idle?t*1.12:(game.distance*.047+t*(1.26+.014*player.suit)+i*.217);
+  const stride=idle?t*1.12:strideAt(game,player,i);
   const cycle=stride-Math.floor(stride);
   const air=player.air(t), {run,jump:tuck,duck:fold}=poseWeights(player,t);
   const under=age<.115?.42*ease(age/.115):.42+.58*ease((age-.115)/.39);

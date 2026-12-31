@@ -6,7 +6,7 @@
   "scripts": {
     "build": "vite build",
     "dev": "vite --host 127.0.0.1",
-    "test": "node --test core.test.js phase2.test.js integration.test.js race.test.js"
+    "test": "node --test core.test.js phase2.test.js integration.test.js race.test.js audio.test.js"
   },
   "keywords": [],
   "author": "",
