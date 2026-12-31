@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#060c12">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="TORX">
+  <link rel="apple-touch-icon" href="./torx-180.png">
+  <link rel="icon" href="./torx-192.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <title>TORX | Helix Run</title>
+  <script type="module" crossorigin src="./assets/index-BXH_z1-c.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-wR3YW0P-.css">
+</head>
+<body>
+<main id="game">
+  <canvas id="world" aria-label="Helix Run track"></canvas>
+  <section id="menu" aria-label="Run setup">
+    <button id="openMix" aria-label="Audio settings" title="Audio settings">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 9h4l5-4v14l-5-4H3Z"/>
+        <path class="wave" d="M15.5 8a6 6 0 0 1 0 8M18.5 5a10 10 0 0 1 0 14"/>
+        <path class="cross" d="m16 10 5 5m0-5-5 5"/>
+      </svg>
+    </button>
+    <div class="panel">
+      <div class="brand">
+        <div class="eyebrow"><i></i> HELIX DIVISION &nbsp; / &nbsp; BUILD 11</div>
+        <h1>TOR<span>X</span></h1>
+        <h2>HELIX RUN</h2>
+      </div>
+      <section id="intro" aria-label="How to play">
+        <div class="lesson"><b>↑</b><div><strong>Jump</strong><p>Swipe up over amber bars and single Rifts.</p></div></div>
+        <div class="lesson"><b>↓</b><div><strong>Duck</strong><p>Swipe down under pink bars. Wait for purple to lock.</p></div></div>
+        <div class="lesson"><b>↑↑</b><div><strong>Double Rift</strong><p>Swipe up twice to boost across the gap.</p></div></div>
+        <p id="inputHelp">Keyboard · ↑ and ↓ to move · P to pause</p>
+        <progress id="loading" value="0" max="5" aria-label="Runners loaded"></progress>
+        <button id="enter" class="primary" disabled>Powering up…</button>
+      </section>
+      <div class="setup" hidden>
+        <div class="pilot"><span>Select runner</span><button id="help">How to play</button></div>
+        <div id="portraits" role="group" aria-label="Runner"></div>
+        <div id="modes" role="group" aria-label="Mode">
+          <button data-mode="race" aria-pressed="true">Race</button>
+          <button data-mode="knockout" aria-pressed="false">Knockout</button>
+          <button data-mode="solo" aria-pressed="false">Solo</button>
+          <button data-mode="practice" aria-pressed="false">Practice</button>
+        </div>
+        <p id="rules">Reach the 1,500 m summit first. Stay on screen to survive.</p>
+        <button id="start" class="primary" disabled>Loading runners…</button>
+        <button id="onlineOpen" class="online-open" type="button">Play with friends</button>
+        <p class="hint" id="controls"></p>
+        <p class="hint" id="install" hidden>For fullscreen in Safari, tap Share, then Add to Home Screen. Turn on Open as Web App.</p>
+      </div>
+    </div>
+    <strong id="character" aria-live="polite">SE7EN</strong>
+  </section>
+  <div id="hud" hidden>
+    <div class="top">
+      <strong id="modeLabel">KNOCKOUT</strong>
+      <div class="stats">
+        <div><small id="scoreTitle">Clears</small><strong id="score">00</strong></div>
+        <div><small>m/s</small><strong id="speed">6.2</strong></div>
+        <div><small id="hitTitle">Hits</small><strong id="hits">0 / 7</strong></div>
+        <button id="pause" aria-label="Pause">Ⅱ</button>
+      </div>
+    </div>
+    <div id="course" hidden><div id="progress"></div></div>
+    <div id="roster"></div><div id="danger" hidden>Falling behind</div><div id="cue"></div><div id="count"></div>
+  </div>
+  <section id="overlay" hidden>
+    <div class="dialog">
+      <h2 id="result">Paused</h2>
+      <div id="summitStats">1,500 m summit<strong id="finishTime"></strong></div>
+      <p id="resultDetail"></p>
+      <button class="primary" id="resume">Resume</button>
+      <div class="options"><button id="pauseMix">Audio</button><button id="screen" hidden>Fullscreen</button></div>
+      <button id="retry">Restart</button><button id="back">Main menu</button>
+    </div>
+  </section>
+  <dialog id="online" aria-labelledby="roomTitle">
+    <div class="room-panel">
+      <h2 id="roomTitle">Play with friends</h2>
+      <p id="roomStatus" role="status">Create a room or enter a friend’s code.</p>
+      <div class="options"><button id="roomCreate">Create room</button><button id="invite" hidden>Copy invite</button></div>
+      <div class="options"><input id="roomCode" aria-label="Room code" placeholder="Room code" maxlength="28" autocomplete="off" spellcheck="false"><button id="roomJoin">Join room</button></div>
+      <ol id="players" aria-label="Players"></ol>
+      <div class="options"><button id="roomReady" hidden>Ready</button><button id="roomStart" hidden>Start race</button></div>
+      <div class="options"><button id="roomClose">Back to runner selection</button><button id="roomLeave">Leave room</button></div>
+    </div>
+  </dialog>
+  <dialog id="mixer" aria-labelledby="mixTitle">
+    <form method="dialog">
+      <h2 id="mixTitle">Audio</h2>
+      <label>Master<input type="range" name="master" min="0" max="100" aria-label="Master"><output></output></label>
+      <label>Music<input type="range" name="music" min="0" max="100" aria-label="Music"><output></output></label>
+      <label>Effects<input type="range" name="effects" min="0" max="100" aria-label="Effects"><output></output></label>
+      <div class="options"><button type="button" id="mute">Mute all</button><button type="button" id="resetMix">Defaults</button></div>
+      <button class="primary" autofocus>Done</button>
+    </form>
+  </dialog>
+  <div id="error" role="alert" hidden></div>
+</main>
+</body>
+</html>
