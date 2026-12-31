@@ -12,8 +12,8 @@
   <link rel="icon" href="./torx-192.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <title>TORX | Helix Run</title>
-  <script type="module" crossorigin src="./assets/index-sZiTZ4sF.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-wR3YW0P-.css">
+  <script type="module" crossorigin src="./assets/index-BjFD3_UF.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-CFEwv_Jb.css">
 </head>
 <body>
 <main id="game">
@@ -28,19 +28,12 @@
     </button>
     <div class="panel">
       <div class="brand">
-        <div class="eyebrow"><i></i> HELIX DIVISION &nbsp; / &nbsp; BUILD 11</div>
+        <div class="eyebrow"><i></i> HELIX DIVISION &nbsp; / &nbsp; BUILD 12</div>
         <h1>TOR<span>X</span></h1>
         <h2>HELIX RUN</h2>
       </div>
-      <section id="intro" aria-label="How to play">
-        <div class="lesson"><b>↑</b><div><strong>Jump</strong><p>Swipe up over amber bars and single Rifts.</p></div></div>
-        <div class="lesson"><b>↓</b><div><strong>Duck</strong><p>Swipe down under pink bars. Wait for purple to lock.</p></div></div>
-        <div class="lesson"><b>↑↑</b><div><strong>Double Rift</strong><p>Swipe up twice to boost across the gap.</p></div></div>
-        <p id="inputHelp">Keyboard · ↑ and ↓ to move · P to pause</p>
-        <progress id="loading" value="0" max="5" aria-label="Runners loaded"></progress>
-        <button id="enter" class="primary" disabled>Powering up…</button>
-      </section>
-      <div class="setup" hidden>
+      <div class="setup">
+        <strong id="character" aria-live="polite"><span>SE7EN</span></strong>
         <div class="pilot"><span>Select runner</span><button id="help">How to play</button></div>
         <div id="portraits" role="group" aria-label="Runner"></div>
         <div id="modes" role="group" aria-label="Mode">
@@ -56,20 +49,41 @@
         <p class="hint" id="install" hidden>For fullscreen in Safari, tap Share, then Add to Home Screen. Turn on Open as Web App.</p>
       </div>
     </div>
-    <strong id="character" aria-live="polite">SE7EN</strong>
   </section>
+  <dialog id="briefing" aria-labelledby="briefTitle">
+    <img id="launchArt" src="./launch.png" alt="" fetchpriority="high">
+    <header><b>TOR<span>X</span></b> HELIX RUN</header>
+    <div class="brief-panel">
+      <div class="brief-row">
+        <h2 id="briefTitle">How to play</h2>
+        <span id="briefMode"></span>
+      </div>
+      <div class="moves">
+        <div><b>↑</b><strong>Jump</strong><p>Amber bars &amp; single Rifts</p></div>
+        <div><b>↓</b><strong>Duck</strong><p>Pink bars</p></div>
+        <div><b>↑↑</b><strong>Double jump</strong><p>Double Rifts</p></div>
+      </div>
+      <p id="inputHelp"><span id="inputType"></span> · Wait for purple gates to change color.</p>
+      <div class="brief-row">
+        <strong id="syncState" role="status"></strong>
+        <button id="dismiss">Back</button>
+      </div>
+      <progress id="syncBar" max="3" value="0" aria-label="Players loaded"></progress>
+    </div>
+  </dialog>
   <div id="hud" hidden>
     <div class="top">
       <strong id="modeLabel">KNOCKOUT</strong>
       <div class="stats">
         <div><small id="scoreTitle">Clears</small><strong id="score">00</strong></div>
-        <div><small>m/s</small><strong id="speed">6.2</strong></div>
+        <div id="velocity"><small>m/s</small><strong id="speed">6.2</strong><i></i></div>
         <div><small id="hitTitle">Hits</small><strong id="hits">0 / 7</strong></div>
         <button id="pause" aria-label="Pause">Ⅱ</button>
       </div>
     </div>
     <div id="course" hidden><div id="progress"></div></div>
     <div id="roster"></div><div id="danger" hidden>Falling behind</div><div id="cue"></div><div id="count"></div>
+    <div id="chain" hidden></div>
   </div>
   <section id="overlay" hidden>
     <div class="dialog">
@@ -98,6 +112,7 @@
       <label>Master<input type="range" name="master" min="0" max="100" aria-label="Master"><output></output></label>
       <label>Music<input type="range" name="music" min="0" max="100" aria-label="Music"><output></output></label>
       <label>Effects<input type="range" name="effects" min="0" max="100" aria-label="Effects"><output></output></label>
+      <button type="button" id="skipMusic">Helix · Skip ahead 60 s</button>
       <div class="options"><button type="button" id="mute">Mute all</button><button type="button" id="resetMix">Defaults</button></div>
       <button class="primary" autofocus>Done</button>
     </form>
