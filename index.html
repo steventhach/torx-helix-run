@@ -12,8 +12,8 @@
   <link rel="icon" href="./torx-192.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <title>TORX | Helix Run</title>
-  <script type="module" crossorigin src="./assets/index-BjFD3_UF.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-CFEwv_Jb.css">
+  <script type="module" crossorigin src="./assets/index-DlEVhulj.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-7An9GeH_.css">
 </head>
 <body>
 <main id="game">
@@ -28,7 +28,7 @@
     </button>
     <div class="panel">
       <div class="brand">
-        <div class="eyebrow"><i></i> HELIX DIVISION &nbsp; / &nbsp; BUILD 12</div>
+        <div class="eyebrow"><i></i> HELIX DIVISION &nbsp; / &nbsp; BUILD 13</div>
         <h1>TOR<span>X</span></h1>
         <h2>HELIX RUN</h2>
       </div>
@@ -84,7 +84,16 @@
     <div id="course" hidden><div id="progress"></div></div>
     <div id="roster"></div><div id="danger" hidden>Falling behind</div><div id="cue"></div><div id="count"></div>
     <div id="chain" hidden></div>
+    <div id="watching" hidden><span>Watching <strong id="watchName"></strong></span><button id="exitRace">Exit</button></div>
   </div>
+  <dialog id="eliminated" aria-labelledby="outTitle" aria-describedby="outDetail">
+    <h2 id="outTitle">Eliminated</h2>
+    <p id="outDetail"></p>
+    <div class="options">
+      <button class="primary" id="watchRace" autofocus>Keep watching</button>
+      <button id="endRun">End my run</button>
+    </div>
+  </dialog>
   <section id="overlay" hidden>
     <div class="dialog">
       <h2 id="result">Paused</h2>
@@ -98,7 +107,7 @@
   <dialog id="online" aria-labelledby="roomTitle">
     <div class="room-panel">
       <h2 id="roomTitle">Play with friends</h2>
-      <p id="roomStatus" role="status">Create a room or enter a friend’s code.</p>
+      <p id="roomStatus" role="status">2–3 players · Create a room or enter a friend’s code.</p>
       <div class="options"><button id="roomCreate">Create room</button><button id="invite" hidden>Copy invite</button></div>
       <div class="options"><input id="roomCode" aria-label="Room code" placeholder="4-character code" maxlength="4" minlength="4" autocomplete="off" spellcheck="false"><button id="roomJoin">Join room</button></div>
       <ol id="players" aria-label="Players"></ol>
